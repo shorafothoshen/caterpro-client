@@ -1,0 +1,152 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { CalendarCheck2, CalendarClock, CheckCircle2, MapPin, Package, Plus, Users, Wallet, Hourglass } from "lucide-react";
+import { demoBookings, demoPayments, monthlyBookings } from "@/lib/demo-data";
+import { loadManagerBookings, loadManagerPackages, loadManagerPayments, monthlyRevenueFromPayments, updateBookingStatusResult } from "@/lib/api";
+import { bdt, cn, demoMode } from "@/lib/utils";
+import { DataNotice } from "@/components/ui/data-notice";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { StatCard } from "@/components/dashboard/stat-card";
+import { ViewAllLink } from "@/components/ui/view-all-link";
+import { fmtDate } from "@/lib/format-date";
+import { MonthlyBarChart } from "@/components/dashboard/monthly-bar-chart";
+import { useToast } from "@/components/ui/use-toast";
+import type { Booking, BookingStatus, Payment } from "@/types";
+
+export default function ManagerDashboardPage() {
+  const { toast } = useToast();
+  const [bookings, setBookings] = useState<Booking[] | null>(null);
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [packageCount, setPackageCount] = useState<number | null>(null);
+  const [source, setSource] = useState<"loading" | "real" | "demo">("loading");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([loadManagerBookings(), loadManagerPayments(), loadManagerPackages()]).then(
+      ([bookingResult, paymentResult, packageResult]) => {
+        if (!active) return;
+        if (bookingResult.ok) {
+          setBookings(bookingResult.data);
+          setPayments(paymentResult.ok ? paymentResult.data : []);
+          setPackageCount(packageResult.ok ? packageResult.data.length : null);
+          setSource("real");
+          if (!paymentResult.ok) setError(paymentResult.error);
+          else if (!packageResult.ok) setError(packageResult.error);
+        } else if (bookingResult.fallback && demoMode()) {
+          setBookings(demoBookings);
+          setPayments(demoPayments);
+          setSource("demo");
+        } else {
+          setBookings([]);
+          setSource("real");
+          setError(bookingResult.error);
+        }
+      }
+    ).catch(() => {
+      if (!active) return;
+      if (demoMode()) { setBookings(demoBookings); setPayments(demoPayments); setSource("demo"); }
+      else { setBookings([]); setSource("real"); setError("Could not load your dashboard. Please try again."); }
+    });
+    return () => { active = false; };
+  }, []);
+
+  const demo = source === "demo";
+  const loading = source === "loading";
+  const all = useMemo(() => bookings ?? [], [bookings]);
+  const requests = all.filter((b) => b.status === "pending");
+  const upcoming = all
+    .filter((b) => ["confirmed", "preparation", "in-progress"].includes(b.status))
+    .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
+    .slice(0, 4);
+  const revenue = payments.filter((pay) => pay.status === "paid").reduce((sum, pay) => sum + pay.amount, 0);
+  const awaitingBookings = all.filter((b) => b.status === "completed" && b.paymentStatus !== "paid");
+  const awaiting = awaitingBookings.reduce((sum, b) => sum + b.totalAmount, 0);
+  const value = (real: string, demoValue: string) => (loading ? "..." : demo ? demoValue : real);
+
+  async function decide(id: string, status: BookingStatus) {
+    const result = await updateBookingStatusResult(id, status);
+    if (!result.ok) {
+      toast({ title: "Could not update booking", description: result.error, variant: "error" });
+      return;
+    }
+    setBookings((list) => (list ?? []).map((b) => b.id === id ? { ...b, status } : b));
+    toast({
+      title: result.demo ? "Demo mode preview" : status === "confirmed" ? "Booking accepted" : "Booking rejected",
+      description: result.demo
+        ? "The decision was applied locally only."
+        : status === "confirmed" ? "The customer can see the confirmed status. No payment is due yet." : "The customer can see the rejected status.",
+      variant: "success",
+    });
+  }
+
+  return (
+    <div className="space-y-6">
+      {error && <DataNotice message={error} />}
+      <div className="flex justify-end"><Link href="/dashboard/manager/packages"><Button variant="saffron"><Plus className="h-4 w-4" /> Create New Package</Button></Link></div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+        <StatCard label="Total Packages" value={value(String(packageCount ?? 0), "18")} hint={demo ? "3 new this month" : "Packages you manage"} icon={<Package className="h-6 w-6" />} />
+        <StatCard label="Booking Requests" value={value(String(requests.length), "42")} hint={demo ? "8 this week" : "Waiting for your decision"} icon={<CalendarClock className="h-6 w-6" />} />
+        <StatCard label="Confirmed Bookings" value={value(String(all.filter((b) => ["confirmed", "preparation", "in-progress"].includes(b.status)).length), "16")} hint="Upcoming events" icon={<CalendarCheck2 className="h-6 w-6" />} />
+        <StatCard label="Completed Events" value={value(String(all.filter((b) => b.status === "completed").length), "25")} hint={demo ? "Great track record!" : "Events marked completed"} icon={<CheckCircle2 className="h-6 w-6" />} />
+        <StatCard label="Revenue Received" value={value(bdt(revenue), bdt(845000))} hint={demo ? "18% vs last month" : "Verified paid payments"} icon={<Wallet className="h-6 w-6" />} />
+        <StatCard label="Awaiting Payment" value={value(bdt(awaiting), bdt(65000))} hint={demo ? "From 4 bookings" : `From ${awaitingBookings.length} completed bookings`} icon={<Hourglass className="h-6 w-6" />} />
+      </div>
+      <div className="grid items-start gap-6 xl:grid-cols-[1.9fr_1fr]">
+        <Card className="overflow-hidden">
+          <div className="flex items-center justify-between px-5 pb-2 pt-5"><h2 className="font-heading text-2xl font-semibold">New Booking Requests</h2><ViewAllLink href="/dashboard/manager/bookings" /></div>
+          <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
+            <thead><tr className="border-b border-border-warm bg-ivory/70 text-xs font-bold tracking-wide text-muted-warm">
+              <th className="px-5 py-3.5">CUSTOMER</th><th className="px-3 py-3.5">EVENT TYPE</th><th className="px-3 py-3.5">DATE</th>
+              <th className="px-3 py-3.5">GUESTS</th><th className="px-3 py-3.5">AMOUNT</th><th className="px-5 py-3.5">ACTION</th></tr></thead>
+            <tbody>
+              {requests.map((b) => (
+                <tr key={b.id} className="border-b border-border-warm/70 last:border-0 hover:bg-ivory/60">
+                  <td className="px-5 py-4"><div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-burgundy font-heading font-semibold text-ivory">{(b.customerName || "C").split(" ").map((w) => w[0]).join("")}</span>
+                    <div><p className="font-semibold">{b.customerName}</p><p className="text-xs text-muted-warm">{b.customerEmail}</p></div></div></td>
+                  <td className="px-3 py-4"><p className="font-medium">{b.eventType}</p><p className="text-xs text-muted-warm">{b.packageName}</p></td>
+                  <td className="whitespace-nowrap px-3 py-4">{fmtDate(b.eventDate)}</td>
+                  <td className="whitespace-nowrap px-3 py-4"><span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4 text-muted-warm" />{b.guestCount} guests</span></td>
+                  <td className="whitespace-nowrap px-3 py-4 font-semibold">{bdt(b.totalAmount)}</td>
+                  <td className="whitespace-nowrap px-5 py-4"><div className="flex gap-2">
+                    <Button className="px-4 py-2" onClick={() => { void decide(b.id, "confirmed"); }}>Accept</Button>
+                    <Button variant="outline" className="px-4 py-2" onClick={() => { void decide(b.id, "rejected"); }}>Reject</Button>
+                  </div></td>
+                </tr>
+              ))}
+              {requests.length === 0 && <tr><td colSpan={6} className="px-5 py-12 text-center text-muted-warm">{loading ? "Loading booking requests..." : "No new booking requests. You are all caught up."}</td></tr>}
+            </tbody></table></div>
+        </Card>
+        <div className="space-y-6">
+          <Card className="p-6">
+            <h2 className="font-heading text-2xl font-semibold">Monthly Revenue</h2><p className="text-sm text-muted-warm">Last 6 months</p>
+            <div className="mt-3"><MonthlyBarChart metric="revenue" data={demo ? monthlyBookings : monthlyRevenueFromPayments(payments)} /></div>
+            <p className="mt-2 flex items-center gap-2 text-xs text-muted-warm"><span className="h-2.5 w-2.5 rounded-full bg-saffron" /> Total: {demo ? bdt(845000) : bdt(revenue)}</p>
+          </Card>
+          <Card className="p-6">
+            <div className="flex items-center justify-between"><h2 className="font-heading text-2xl font-semibold">Upcoming Events</h2><ViewAllLink href="/dashboard/manager/events" /></div>
+            <ul className="mt-4 space-y-4">
+              {upcoming.map((b) => {
+                const d = new Date(`${b.eventDate}T00:00:00`);
+                return <li key={b.id} className="flex items-center gap-3">
+                  <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-burgundy text-ivory">
+                    <strong className="font-heading text-lg leading-none">{d.getDate()}</strong>
+                    <span className="text-[10px] font-bold tracking-wider">{d.toLocaleString("en", { month: "short" }).toUpperCase()}</span>
+                  </span>
+                  <div className="min-w-0 flex-1"><p className="truncate font-semibold">{b.packageName}</p>
+                    <p className="flex items-center gap-2 text-xs text-muted-warm"><span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{b.location.split(",")[0]}</span><span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{b.guestCount} guests</span></p></div>
+                  <Badge className={cn("bg-[#FBEED3] text-burgundy")}>{b.eventType}</Badge>
+                </li>;
+              })}
+              {upcoming.length === 0 && <li className="text-sm leading-6 text-muted-warm">{loading ? "Loading upcoming events..." : "No upcoming events yet. Confirmed bookings will appear here."}</li>}
+            </ul>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
