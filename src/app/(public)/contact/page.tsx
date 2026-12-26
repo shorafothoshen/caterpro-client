@@ -1,7 +1,8 @@
 "use client";
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
-import { ChevronDown, Clock, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, SendHorizonal, ShieldCheck } from "lucide-react";
+import { ChevronDown, Clock, Mail, MapPin, Phone, SendHorizonal, ShieldCheck } from "lucide-react";
+import { FacebookIcon, InstagramIcon, LinkedinIcon } from "@/components/ui/social-icons";
 import { IMAGES } from "@/lib/demo-data";
 import { cn } from "@/lib/utils";
 import { sendContactMessage } from "@/lib/api";
@@ -120,7 +121,7 @@ export default function ContactPage() {
       <div className="mt-10 flex flex-col items-center justify-between gap-5 rounded-[32px] border border-border-warm bg-[#FDF1DE] px-7 py-7 sm:flex-row">
         <div><h2 className="font-heading text-2xl font-semibold">Follow CaterPro</h2><p className="text-sm text-muted-warm">Get ideas, offers and real event inspiration.</p></div>
         <div className="flex items-center gap-3">
-          {[Facebook, Instagram, Linkedin].map((Icon, i) => <span key={i} role="img" aria-label="Social link" className="flex h-11 w-11 items-center justify-center rounded-full border border-burgundy/30 bg-white text-burgundy"><Icon className="h-5 w-5" /></span>)}
+          {[FacebookIcon, InstagramIcon, LinkedinIcon].map((Icon, i) => <span key={i} role="img" aria-label="Social link" className="flex h-11 w-11 items-center justify-center rounded-full border border-burgundy/30 bg-white text-burgundy"><Icon className="h-5 w-5" /></span>)}
           <span role="img" aria-label="X" className="flex h-11 w-11 items-center justify-center rounded-full border border-burgundy/30 bg-white text-burgundy">
             <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.3 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.7 2h6.4l4.4 5.9L18.9 2Zm-1.1 18h1.7L7.1 3.9H5.3L17.8 20Z" /></svg>
           </span>

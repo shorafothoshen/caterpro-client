@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Facebook, Instagram, Linkedin, X } from "lucide-react";
 import { sendContactMessage } from "@/lib/api";
 import { ClocheLogo } from "@/components/layout/cloche-logo";
+import { FacebookIcon, InstagramIcon, LinkedinIcon } from "@/components/ui/social-icons";
 export function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
@@ -30,7 +30,7 @@ export function Footer() {
           <ClocheLogo light />
           <p className="mt-4 max-w-xs text-sm leading-6 text-ivory/75">Premium catering, made simple across Bangladesh. Verified partners, transparent pricing, pay after service.</p>
           <div className="mt-5 flex gap-3">
-            {[{ icon: Facebook, label: "Facebook" }, { icon: Instagram, label: "Instagram" }, { icon: Linkedin, label: "LinkedIn" }].map(({ icon: Icon, label }) => (
+            {[{ icon: FacebookIcon, label: "Facebook" }, { icon: InstagramIcon, label: "Instagram" }, { icon: LinkedinIcon, label: "LinkedIn" }].map(({ icon: Icon, label }) => (
               <span key={label} role="img" aria-label={label} className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/25"><Icon className="h-4 w-4" /></span>
             ))}
             <span role="img" aria-label="X" className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/25">

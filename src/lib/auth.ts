@@ -3,17 +3,6 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { MongoClient, type Db } from "mongodb";
 
-/**
- * BetterAuth lives in this Next.js client app (MentorLagbe pattern).
- * The Express backend never runs auth - it only verifies the JWT this
- * app issues, using the JWKS endpoint at /api/auth/jwks.
- *
- * Init is lazy: importing this file never connects to MongoDB and never
- * crashes the build when env vars are missing (demo mode preview).
- * A clear error is thrown only when an auth/payment route is actually
- * hit without MONGODB_URI / BETTER_AUTH_SECRET set in .env.local.
- */
-
 let cachedDb: Db | null = null;
 let cachedAuth: ReturnType<typeof createAuth> | null = null;
 
