@@ -1,26 +1,43 @@
 @import "tailwindcss";
 
+/* CaterPro - Warm Banquet Editorial (final design tokens) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ivory: #fff8ee;
+  --burgundy: #6b1f2a;
+  --maroon-dark: #45131c;
+  --saffron: #e9a13b;
+  --charcoal: #2b211e;
+  --muted-warm: #7a6a63;
+  --border-warm: #ecdcc8;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ivory: var(--ivory);
+  --color-burgundy: var(--burgundy);
+  --color-maroon-dark: var(--maroon-dark);
+  --color-saffron: var(--saffron);
+  --color-charcoal: var(--charcoal);
+  --color-muted-warm: var(--muted-warm);
+  --color-border-warm: var(--border-warm);
+  --font-heading: var(--font-fraunces);
+  --font-sans: var(--font-jakarta);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { scroll-behavior: smooth; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ivory);
+  color: var(--charcoal);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
 }
+h1, h2, h3, .font-heading { font-family: var(--font-fraunces), Georgia, serif; }
+
+/* Signature arch-shaped image */
+.arch { border-radius: 999px 999px 24px 24px; }
+.arch-sm { border-radius: 999px 999px 16px 16px; }
+.arch-top { border-radius: 999px 999px 0 0; }
+
+/* Restaurant-menu dotted leader line */
+.menu-dots { border-bottom: 2px dotted var(--border-warm); }
+
+input[type="range"] { accent-color: var(--burgundy); }
+::selection { background: var(--saffron); color: var(--maroon-dark); }
