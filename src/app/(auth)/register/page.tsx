@@ -5,7 +5,6 @@ import { useState, type FormEvent } from "react";
 import {
   Eye,
   EyeOff,
-  ImagePlus,
   Lock,
   Mail,
   Phone,
@@ -18,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -168,16 +168,15 @@ export default function RegisterPage() {
             className="pl-10"
           />,
         )}
-        {field(
-          "Profile Photo URL",
-          <ImagePlus className="h-4 w-4" />,
-          <Input
+        <div className="sm:col-span-2">
+          <ImageUpload
+            label="Profile Photo (optional)"
+            name="caterpro-register"
             value={form.image}
-            onChange={set("image")}
-            placeholder="https://... (optional)"
-            className="pl-10"
-          />,
-        )}
+            onChange={(url) => setForm((f) => ({ ...f, image: url }))}
+            compact
+          />
+        </div>
         <div>
           <Label>Password</Label>
           <div className="relative">

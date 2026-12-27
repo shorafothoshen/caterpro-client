@@ -7,6 +7,7 @@ import { createCategory, deleteCategory, updateCategory } from "@/lib/actions/ca
 import { loadCategories } from "@/lib/api/categories";
 import { demoMode } from "@/lib/utils";
 import { DataNotice } from "@/components/ui/data-notice";
+import { ImageUpload } from "@/components/ui/image-upload";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -179,14 +180,12 @@ export default function AdminCategoriesPage() {
           placeholder="e.g. Wedding"
         />
       </div>
-      <div>
-        <Label>Image URL</Label>
-        <Input
-          value={form.image}
-          onChange={(e) => setForm({ ...form, image: e.target.value })}
-          placeholder="https://images.unsplash.com/..."
-        />
-      </div>
+      <ImageUpload
+        label="Category Image"
+        name="caterpro-category"
+        value={form.image}
+        onChange={(url) => setForm({ ...form, image: url })}
+      />
       <div>
         <Label>Description</Label>
         <Textarea

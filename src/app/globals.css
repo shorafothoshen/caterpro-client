@@ -90,6 +90,21 @@ h1, h2, h3, .font-heading { font-family: var(--font-fraunces), Georgia, serif; }
 input[type="range"] { accent-color: var(--burgundy); }
 ::selection { background: var(--saffron); color: var(--maroon-dark); }
 
+/* Loading screen: saffron progress bar and cloche steam */
+@keyframes caterpro-loading-bar {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(320%); }
+}
+.loading-bar { animation: caterpro-loading-bar 1.4s ease-in-out infinite; }
+@keyframes caterpro-steam {
+  0%, 100% { opacity: 0.35; transform: translateY(3px); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+.steam-line { animation: caterpro-steam 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .loading-bar, .steam-line { animation: none; }
+}
+
 @layer base {
   * {
     @apply border-border;

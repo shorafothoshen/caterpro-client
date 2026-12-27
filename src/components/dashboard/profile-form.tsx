@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-import { Camera, Save } from "lucide-react";
+import { Save } from "lucide-react";
+import Image from "next/image";
 import { loadMyProfile } from "@/lib/api/users";
 import { updateMyProfile } from "@/lib/actions/users";
 import { useSession } from "@/lib/auth-client";
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { DataNotice } from "@/components/ui/data-notice";
+import { ImageUpload } from "@/components/ui/image-upload";
 import { useToast } from "@/components/ui/use-toast";
 import type { UserProfile } from "@/lib/types/users";
 
@@ -88,11 +90,11 @@ export function ProfileForm({ business = false }: { business?: boolean }) {
       name: profile.name.trim(),
       phone: profile.phone.trim(),
       address: profile.address.trim(),
+      image: profile.image.trim(),
       ...(business
         ? {
             businessName: profile.businessName.trim(),
             businessDescription: profile.businessDescription.trim(),
-            image: profile.image.trim(),
           }
         : {}),
     });
@@ -124,15 +126,11 @@ export function ProfileForm({ business = false }: { business?: boolean }) {
       <div className="grid items-start gap-6 xl:grid-cols-[340px_1fr]">
         <Card className="p-7 text-center">
           <div className="relative mx-auto w-fit">
-            <span className="flex h-32 w-32 items-center justify-center rounded-full bg-burgundy font-heading text-5xl font-semibold text-ivory">{(displayName || "C").charAt(0)}</span>
-            <button aria-label="Change profile photo" onClick={() => toast({
-              title: "Photo upload is not available yet",
-              description: business
-                ? "Paste a business image URL in the form and save. Direct upload is not built yet."
-                : "Direct photo upload is not built yet, so your initial is shown instead.",
-              variant: "error",
-            })}
-              className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full bg-saffron text-maroon-dark shadow"><Camera className="h-5 w-5" /></button>
+            {profile?.image ? (
+              <Image src={profile.image} alt={displayName} width={128} height={128} unoptimized className="h-32 w-32 rounded-full object-cover" />
+            ) : (
+              <span className="flex h-32 w-32 items-center justify-center rounded-full bg-burgundy font-heading text-5xl font-semibold text-ivory">{(displayName || "C").charAt(0)}</span>
+            )}
           </div>
           <h2 className="mt-4 font-heading text-2xl font-semibold">{source === "loading" ? "Loading..." : displayName}</h2>
           <p className="text-sm text-muted-warm">{subtitle}</p>
@@ -145,9 +143,14 @@ export function ProfileForm({ business = false }: { business?: boolean }) {
             <div><Label>Email Address</Label><Input type="email" value={profile?.email ?? ""} readOnly disabled={!profile} title="Email is your login and cannot be changed here" /></div>
             <div><Label>Phone Number</Label><Input value={profile?.phone ?? ""} onChange={(e) => set({ phone: e.target.value })} disabled={!profile} placeholder="+880 1XXX-XXXXXX" /></div>
             <div><Label>{business ? "Business Address" : "Address"}</Label><Input value={profile?.address ?? ""} onChange={(e) => set({ address: e.target.value })} disabled={!profile} /></div>
+            {!business && (
+              <div className="sm:col-span-2">
+                <ImageUpload label="Profile Photo" name="caterpro-profile" value={profile?.image ?? ""} onChange={(url) => set({ image: url })} disabled={!profile} />
+              </div>
+            )}
             {business && <>
               <div><Label>Business Name</Label><Input value={profile?.businessName ?? ""} onChange={(e) => set({ businessName: e.target.value })} required disabled={!profile} /></div>
-              <div><Label>Business Image URL</Label><Input value={profile?.image ?? ""} onChange={(e) => set({ image: e.target.value })} placeholder="https://..." disabled={!profile} /></div>
+              <ImageUpload label="Business Image" name="caterpro-business" value={profile?.image ?? ""} onChange={(url) => set({ image: url })} disabled={!profile} />
               <div className="sm:col-span-2"><Label>Business Description</Label>
                 <Textarea rows={4} value={profile?.businessDescription ?? ""} onChange={(e) => set({ businessDescription: e.target.value })} disabled={!profile} /></div>
             </>}

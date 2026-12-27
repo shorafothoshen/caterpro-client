@@ -20,6 +20,7 @@ import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ImageUpload } from "@/components/ui/image-upload";
 import { useToast } from "@/components/ui/use-toast";
 import type { CateringPackage, FoodCategory, MenuItem } from "@/lib/types/packages";
 
@@ -349,14 +350,12 @@ export default function ManagerPackagesPage() {
           />
         </div>
       </div>
-      <div>
-        <Label>Package Image URL</Label>
-        <Input
-          value={draft.image}
-          onChange={(e) => setDraft({ ...draft, image: e.target.value })}
-          placeholder="https://images.unsplash.com/..."
-        />
-      </div>
+      <ImageUpload
+        label="Package Image"
+        name="caterpro-package"
+        value={draft.image}
+        onChange={(url) => setDraft({ ...draft, image: url })}
+      />
       <div>
         <Label>Description</Label>
         <Textarea
@@ -431,6 +430,15 @@ export default function ManagerPackagesPage() {
               >
                 <Trash2 className="h-4 w-4" />
               </button>
+              <div className="sm:col-span-4">
+                <ImageUpload
+                  compact
+                  label=""
+                  name="caterpro-menu-item"
+                  value={item.image ?? ""}
+                  onChange={(url) => setItem(i, { image: url })}
+                />
+              </div>
             </div>
           ))}
         </div>
