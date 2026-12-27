@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { loadMyBookings, loadMyPayments } from "@/lib/api";
+import { loadMyBookings } from "@/lib/api/bookings";
+import { loadMyPayments } from "@/lib/api/payments";
 import { useSession } from "@/lib/auth-client";
 import { demoBookings, demoPayments } from "@/lib/demo-data";
 import { cn, demoMode } from "@/lib/utils";
@@ -9,7 +10,8 @@ import { Card } from "@/components/ui/card";
 import { DataNotice } from "@/components/ui/data-notice";
 import { BookingsTable } from "@/components/dashboard/bookings-table";
 import { PaymentsTable } from "@/components/dashboard/payments-table";
-import type { Booking, BookingStatus, Payment } from "@/types";
+import type { Booking, BookingStatus } from "@/lib/types/bookings";
+import type { Payment } from "@/lib/types/payments";
 
 const FILTERS: { label: string; value: BookingStatus | "all" | "payments" }[] = [
   { label: "All Bookings", value: "all" }, { label: "Pending", value: "pending" }, { label: "Confirmed", value: "confirmed" },

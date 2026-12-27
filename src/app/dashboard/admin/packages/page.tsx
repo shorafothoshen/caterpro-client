@@ -4,21 +4,19 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Eye, EyeOff, Search, Trash2 } from "lucide-react";
 import { demoPackages } from "@/lib/demo-data";
-import {
-  deletePackage,
-  loadAdminPackages,
-  updatePackageVisibility,
-} from "@/lib/api";
+import { deletePackage, updatePackageVisibility } from "@/lib/actions/packages";
+import { loadAdminPackages } from "@/lib/api/packages";
 import { demoMode } from "@/lib/utils";
 import { DataNotice } from "@/components/ui/data-notice";
 import { CATEGORIES } from "@/lib/constants";
-import { bdt, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
-import type { CateringPackage } from "@/types";
+import type { CateringPackage } from "@/lib/types/packages";
 
 export default function AdminPackagesPage() {
   const { toast } = useToast();

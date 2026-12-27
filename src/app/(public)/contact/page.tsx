@@ -5,7 +5,7 @@ import { ChevronDown, Clock, Mail, MapPin, Phone, SendHorizonal, ShieldCheck } f
 import { FacebookIcon, InstagramIcon, LinkedinIcon } from "@/components/ui/social-icons";
 import { IMAGES } from "@/lib/demo-data";
 import { cn } from "@/lib/utils";
-import { sendContactMessage } from "@/lib/api";
+import { sendContactMessage } from "@/lib/actions/contact";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

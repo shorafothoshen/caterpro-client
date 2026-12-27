@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { fadeUp } from "@/components/home/fade-up";
-import type { Category } from "@/types";
+import type { Category } from "@/lib/types/packages";
 
 export function CategoriesSection({ categories }: { categories: Category[] }) {
   return (

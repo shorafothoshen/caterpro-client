@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { PackageCard } from "@/components/packages/package-card";
 import { PackageSkeletonGrid } from "@/components/packages/package-skeleton-grid";
 import { fadeUp } from "@/components/home/fade-up";
-import type { CateringPackage } from "@/types";
+import type { CateringPackage } from "@/lib/types/packages";
 
 export function FeaturedPackages({ featured }: { featured: CateringPackage[] | null }) {
   return (

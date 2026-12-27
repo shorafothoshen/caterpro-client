@@ -3,12 +3,8 @@ import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { categories as demoCategories, demoPackages } from "@/lib/demo-data";
-import {
-  createCategory,
-  deleteCategory,
-  loadCategories,
-  updateCategory,
-} from "@/lib/api";
+import { createCategory, deleteCategory, updateCategory } from "@/lib/actions/categories";
+import { loadCategories } from "@/lib/api/categories";
 import { demoMode } from "@/lib/utils";
 import { DataNotice } from "@/components/ui/data-notice";
 import { Button } from "@/components/ui/button";
@@ -19,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
-import type { Category } from "@/types";
+import type { Category } from "@/lib/types/packages";
 
 export default function AdminCategoriesPage() {
   const { toast } = useToast();

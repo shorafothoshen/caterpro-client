@@ -1,4 +1,4 @@
-import type { BookingStatus } from "@/types";
+import type { BookingStatus } from "@/lib/types/bookings";
 export const CATEGORIES = ["Wedding", "Corporate", "Birthday", "Outdoor", "Family"] as const;
 export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
   pending: "Pending", confirmed: "Confirmed", preparation: "Preparation",

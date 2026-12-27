@@ -16,14 +16,12 @@ import {
   IMAGES,
   monthlyBookings,
 } from "@/lib/demo-data";
-import {
-  loadAdminPackages,
-  loadAdminStats,
-  loadAdminTransactions,
-  monthlyRevenueFromStats,
-  statusSlicesFromStats,
-} from "@/lib/api";
-import { bdt, demoMode } from "@/lib/utils";
+import { loadAdminPackages } from "@/lib/api/packages";
+import { loadAdminStats } from "@/lib/api/admin";
+import { loadAdminTransactions } from "@/lib/api/payments";
+import { monthlyRevenueFromStats, statusSlicesFromStats } from "@/lib/formatters";
+import { demoMode } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { Card } from "@/components/ui/card";
 import { DataNotice } from "@/components/ui/data-notice";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -31,7 +29,9 @@ import { ViewAllLink } from "@/components/ui/view-all-link";
 import { PaymentsTable } from "@/components/dashboard/payments-table";
 import { BookingStatusDonut } from "@/components/dashboard/booking-status-donut";
 import { MonthlyBarChart } from "@/components/dashboard/monthly-bar-chart";
-import type { AdminStats, CateringPackage, Payment } from "@/types";
+import type { AdminStats } from "@/lib/types/home";
+import type { CateringPackage } from "@/lib/types/packages";
+import type { Payment } from "@/lib/types/payments";
 
 interface PopularRow {
   id: string;

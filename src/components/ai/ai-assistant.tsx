@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircleHeart, Minus, SendHorizonal, Sparkles, X } from "lucide-react";
-import { fetchPackages, normalizePackage } from "@/lib/api";
-import { apiUrl, bdt, cn } from "@/lib/utils";
-import type { CateringPackage } from "@/types";
+import { askAssistant } from "@/lib/api/ai";
+import { fetchPackages } from "@/lib/api/packages";
+import { bdt } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
+import type { CateringPackage } from "@/lib/types/packages";
 
-import { localAssistantAnswer, type AssistantMessage } from "@/lib/ai-local-answer";
+import { localAssistantAnswer } from "@/lib/ai-local-answer";
+import type { AssistantMessage } from "@/lib/types/ai";
 
 const CHIPS = ["Wedding packages", "Under BDT 500/person", "Birthday for 80 guests, budget 40000", "How does payment work?"];
 
@@ -30,25 +33,7 @@ export function AiAssistant() {
     setTyping(true);
     let answer: AssistantMessage | null = null;
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 6000);
-      const res = await fetch(`${apiUrl()}/ai/chat`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }), signal: controller.signal,
-      });
-      clearTimeout(timer);
-      if (res.ok) {
-        const json = await res.json();
-        const data = json?.data ?? json;
-        if (data?.reply) {
-          const pkgs = Array.isArray(data.packages)
-            ? (data.packages
-                .map((p: Record<string, unknown>) => normalizePackage(p))
-                .filter(Boolean) as CateringPackage[])
-            : undefined;
-          answer = { role: "assistant", text: String(data.reply), packages: pkgs?.length ? pkgs : undefined, guests: data.guests };
-        }
-      }
+      answer = await askAssistant(text);
     } catch { /* Gemini endpoint not running yet - local fallback below */ }
     if (!answer) {
       // Local fallback recommends from the same package list the site

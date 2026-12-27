@@ -3,17 +3,13 @@ import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
 import { Eye, EyeOff, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
 import { demoPackages, IMAGES } from "@/lib/demo-data";
-import {
-  createPackage,
-  deletePackage,
-  loadCategoryNames,
-  loadManagerPackages,
-  updatePackage,
-} from "@/lib/api";
+import { createPackage, deletePackage, updatePackage } from "@/lib/actions/packages";
+import { loadCategoryNames } from "@/lib/api/categories";
+import { loadManagerPackages } from "@/lib/api/packages";
 import { demoMode } from "@/lib/utils";
 import { DataNotice } from "@/components/ui/data-notice";
 import { CATEGORIES } from "@/lib/constants";
-import { bdt } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -25,7 +21,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/use-toast";
-import type { CateringPackage, FoodCategory, MenuItem } from "@/types";
+import type { CateringPackage, FoodCategory, MenuItem } from "@/lib/types/packages";
 
 const FOOD_CATEGORIES: FoodCategory[] = [
   "Appetizer",

@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { fetchPackages } from "@/lib/api";
+import { fetchPackages } from "@/lib/api/packages";
 import { CATEGORIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PackageCard } from "@/components/packages/package-card";
 import { PackageSkeletonGrid } from "@/components/packages/package-skeleton-grid";
-import type { CateringPackage } from "@/types";
+import type { CateringPackage } from "@/lib/types/packages";
 
 export default function CustomerPackagesPage() {
   const [packages, setPackages] = useState<CateringPackage[] | null>(null);

@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { fetchPackages, loadCategories, loadHomeStats, loadTestimonials } from "@/lib/api";
+import { fetchPackages } from "@/lib/api/packages";
+import { loadCategories } from "@/lib/api/categories";
+import { loadHomeStats, loadTestimonials } from "@/lib/api/home";
 import { categories as demoCategories, testimonials as demoTestimonials } from "@/lib/demo-data";
 import { demoMode } from "@/lib/utils";
 import { HeroCarousel } from "@/components/home/hero-carousel";
@@ -11,7 +13,8 @@ import { PriceAccordion } from "@/components/home/price-accordion";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { WhyChoose } from "@/components/home/why-choose";
 import { PartnerCta } from "@/components/home/partner-cta";
-import type { Category, CateringPackage, HomeStats, Testimonial } from "@/types";
+import type { Category, CateringPackage } from "@/lib/types/packages";
+import type { HomeStats, Testimonial } from "@/lib/types/home";
 
 /*
  * Home page: this file only loads data and puts the sections together.

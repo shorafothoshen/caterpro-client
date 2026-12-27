@@ -2,14 +2,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Clock3, Wallet, XCircle } from "lucide-react";
 import { demoBookings, demoPayments } from "@/lib/demo-data";
-import { loadAdminStats, loadAdminTransactions } from "@/lib/api";
-import { bdt, cn, demoMode } from "@/lib/utils";
+import { loadAdminStats } from "@/lib/api/admin";
+import { loadAdminTransactions } from "@/lib/api/payments";
+import { cn, demoMode } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { Card } from "@/components/ui/card";
 import { DataNotice } from "@/components/ui/data-notice";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { BookingsTable } from "@/components/dashboard/bookings-table";
 import { PaymentsTable } from "@/components/dashboard/payments-table";
-import type { AdminStats, Payment, PaymentStatus } from "@/types";
+import type { AdminStats } from "@/lib/types/home";
+import type { Payment } from "@/lib/types/payments";
+import type { PaymentStatus } from "@/lib/types/bookings";
 
 const FILTERS: { label: string; value: PaymentStatus | "all" }[] = [
   { label: "All Transactions", value: "all" },

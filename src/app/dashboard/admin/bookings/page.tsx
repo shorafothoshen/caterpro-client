@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { loadAdminBookings } from "@/lib/api";
+import { loadAdminBookings } from "@/lib/api/bookings";
 import { DataNotice } from "@/components/ui/data-notice";
 import { demoBookings } from "@/lib/demo-data";
 import { cn, demoMode } from "@/lib/utils";
@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { BookingsTable } from "@/components/dashboard/bookings-table";
-import type { Booking, BookingStatus, PaymentStatus } from "@/types";
+import type { Booking, BookingStatus, PaymentStatus } from "@/lib/types/bookings";
 
 const STATUS_FILTERS: { label: string; value: BookingStatus | "all" }[] = [
   { label: "All", value: "all" },

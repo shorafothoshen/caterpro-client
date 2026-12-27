@@ -2,11 +2,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, MoreHorizontal, Users } from "lucide-react";
-import { bdt } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PayNowButton } from "@/components/dashboard/pay-now-button";
-import type { Booking } from "@/types";
-import { fmtDate } from "@/lib/format-date";
+import type { Booking } from "@/lib/types/bookings";
+import { fmtDate } from "@/lib/formatters";
 export function BookingsTable({ bookings, showCustomer = false, detailsBase, showPayNow = true }: { bookings: Booking[]; showCustomer?: boolean; detailsBase?: string; showPayNow?: boolean }) {
   return (
     <div className="overflow-x-auto">

@@ -1,4 +1,7 @@
-import type { Booking, Category, CateringPackage, DemoUser, FoodCategory, MenuItem, Payment } from "@/types";
+import type { Booking } from "@/lib/types/bookings";
+import type { Category, CateringPackage, FoodCategory, MenuItem } from "@/lib/types/packages";
+import type { DemoUser } from "@/lib/types/users";
+import type { Payment } from "@/lib/types/payments";
 
 const img = (id: string, w = 1200) => `https://images.unsplash.com/${id}?q=80&w=${w}&auto=format&fit=crop`;
 

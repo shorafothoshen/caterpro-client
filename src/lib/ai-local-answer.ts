@@ -1,7 +1,7 @@
-import { bdt } from "@/lib/utils";
-import type { CateringPackage } from "@/types";
+import { bdt } from "@/lib/formatters";
+import type { CateringPackage } from "@/lib/types/packages";
+import type { AssistantMessage } from "@/lib/types/ai";
 
-export type AssistantMessage = { role: "assistant" | "user"; text: string; packages?: CateringPackage[]; guests?: number };
 export function localAssistantAnswer(input: string, pool: CateringPackage[]): AssistantMessage {
   const text = input.toLowerCase();
   if (/(pay|payment|advance|stripe)/.test(text)) {

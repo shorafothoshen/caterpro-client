@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Bell, CalendarCheck2, CalendarClock, Compass, CreditCard, LayoutDashboard, LogOut, Menu, Package, Search, Sparkles, Tags, UserRound, Users, UtensilsCrossed, Wallet, type LucideIcon } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
-import { loadManagerBookings } from "@/lib/api";
+import { loadManagerBookings } from "@/lib/api/bookings";
 import { cn, dashboardPathForRole, demoMode } from "@/lib/utils";
 import { ClocheLogo } from "@/components/layout/cloche-logo";
 import { Button } from "@/components/ui/button";

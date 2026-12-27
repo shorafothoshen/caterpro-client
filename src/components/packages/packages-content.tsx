@@ -2,17 +2,19 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
-import { fetchPackagesPage, loadCategoryNames } from "@/lib/api";
+import { fetchPackagesPage } from "@/lib/api/packages";
+import { loadCategoryNames } from "@/lib/api/categories";
 import { demoPackages } from "@/lib/demo-data";
 import { CATEGORIES } from "@/lib/constants";
-import { bdt, cn, demoMode } from "@/lib/utils";
+import { cn, demoMode } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PackageCard } from "@/components/packages/package-card";
 import { PackageSkeletonGrid } from "@/components/packages/package-skeleton-grid";
-import type { CateringPackage } from "@/types";
+import type { CateringPackage } from "@/lib/types/packages";
 
 const PAGE_SIZE = 6;
 

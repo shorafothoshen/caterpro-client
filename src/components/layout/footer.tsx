@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { sendContactMessage } from "@/lib/api";
+import { sendContactMessage } from "@/lib/actions/contact";
 import { ClocheLogo } from "@/components/layout/cloche-logo";
 import { FacebookIcon, InstagramIcon, LinkedinIcon } from "@/components/ui/social-icons";
 export function Footer() {

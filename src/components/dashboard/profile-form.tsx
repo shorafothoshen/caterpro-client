@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import { Camera, Save } from "lucide-react";
-import { loadMyProfile, updateMyProfile } from "@/lib/api";
+import { loadMyProfile } from "@/lib/api/users";
+import { updateMyProfile } from "@/lib/actions/users";
 import { useSession } from "@/lib/auth-client";
 import { demoMode } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { DataNotice } from "@/components/ui/data-notice";
 import { useToast } from "@/components/ui/use-toast";
-import type { UserProfile } from "@/types";
+import type { UserProfile } from "@/lib/types/users";
 
 const demoProfile = (business: boolean): UserProfile => ({
   id: "demo",

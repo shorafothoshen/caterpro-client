@@ -2,19 +2,19 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Hourglass, Wallet } from "lucide-react";
 import { demoBookings, demoPayments, monthlyBookings } from "@/lib/demo-data";
-import {
-  loadManagerBookings,
-  loadManagerPayments,
-  monthlyRevenueFromPayments,
-} from "@/lib/api";
-import { bdt, demoMode } from "@/lib/utils";
+import { loadManagerBookings } from "@/lib/api/bookings";
+import { loadManagerPayments } from "@/lib/api/payments";
+import { monthlyRevenueFromPayments } from "@/lib/formatters";
+import { demoMode } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { Card } from "@/components/ui/card";
 import { DataNotice } from "@/components/ui/data-notice";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { BookingsTable } from "@/components/dashboard/bookings-table";
 import { PaymentsTable } from "@/components/dashboard/payments-table";
 import { MonthlyBarChart } from "@/components/dashboard/monthly-bar-chart";
-import type { Booking, Payment } from "@/types";
+import type { Booking } from "@/lib/types/bookings";
+import type { Payment } from "@/lib/types/payments";
 
 export default function ManagerPaymentsPage() {
   const [payments, setPayments] = useState<Payment[] | null>(null);

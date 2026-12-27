@@ -4,7 +4,7 @@ import {
   getStripe,
   jsonError,
   requireSession,
-} from "@/lib/payment-server";
+} from "@/lib/stripe";
 
 export async function POST(request: Request) {
   let session;

@@ -3,10 +3,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { bdt, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { fadeUp } from "@/components/home/fade-up";
-import type { CateringPackage } from "@/types";
+import type { CateringPackage } from "@/lib/types/packages";
 
 export function PriceAccordion({ priceRows }: { priceRows: CateringPackage[] | null }) {
   // undefined = untouched, so the first row is open by default.

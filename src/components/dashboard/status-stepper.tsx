@@ -2,7 +2,7 @@
 import { Check } from "lucide-react";
 import { STATUS_STEPS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import type { BookingStatus } from "@/types";
+import type { BookingStatus } from "@/lib/types/bookings";
 export function StatusStepper({ status, paymentStatus, vertical = false }: { status: BookingStatus; paymentStatus: string; vertical?: boolean }) {
   const order = ["pending", "confirmed", "preparation", "in-progress", "completed"];
   const currentIdx = status === "rejected" || status === "cancelled" ? -1 : order.indexOf(status);

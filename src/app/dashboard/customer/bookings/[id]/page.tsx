@@ -14,9 +14,11 @@ import {
   Tag,
   Users,
 } from "lucide-react";
-import { cancelBooking, fetchBookingById, loadBookingById } from "@/lib/api";
+import { cancelBooking } from "@/lib/actions/bookings";
+import { fetchBookingById, loadBookingById } from "@/lib/api/bookings";
 import { demoBookings, demoPackages } from "@/lib/demo-data";
-import { bdt, demoMode } from "@/lib/utils";
+import { demoMode } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -24,10 +26,10 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PaymentBadge } from "@/components/dashboard/payment-badge";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { StatusStepper } from "@/components/dashboard/status-stepper";
-import { fmtDate } from "@/lib/format-date";
+import { fmtDate } from "@/lib/formatters";
 import { useToast } from "@/components/ui/use-toast";
 import { PayNowButton } from "@/components/dashboard/pay-now-button";
-import type { Booking } from "@/types";
+import type { Booking } from "@/lib/types/bookings";
 
 export default function BookingDetailsPage({
   params,

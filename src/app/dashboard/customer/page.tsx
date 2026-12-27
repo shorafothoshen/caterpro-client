@@ -3,9 +3,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarCheck2, CalendarClock, CheckCircle2, Clock3, Wallet } from "lucide-react";
 import { demoBookings, demoPayments, monthlyBookings } from "@/lib/demo-data";
-import { loadMyBookings, loadMyPayments, monthlyBookingsFromBookings } from "@/lib/api";
+import { loadMyBookings } from "@/lib/api/bookings";
+import { loadMyPayments } from "@/lib/api/payments";
+import { monthlyBookingsFromBookings } from "@/lib/formatters";
 import { useSession } from "@/lib/auth-client";
-import { bdt, demoMode } from "@/lib/utils";
+import { demoMode } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { Card } from "@/components/ui/card";
 import { DataNotice } from "@/components/ui/data-notice";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -13,7 +16,8 @@ import { StatusStepper } from "@/components/dashboard/status-stepper";
 import { ViewAllLink } from "@/components/ui/view-all-link";
 import { BookingsTable } from "@/components/dashboard/bookings-table";
 import { MonthlyBarChart } from "@/components/dashboard/monthly-bar-chart";
-import type { Booking, Payment } from "@/types";
+import type { Booking } from "@/lib/types/bookings";
+import type { Payment } from "@/lib/types/payments";
 
 export default function CustomerDashboardPage() {
   const { data: session, isPending } = useSession();

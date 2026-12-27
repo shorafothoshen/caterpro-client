@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import { getAuth } from "@/lib/auth";
 
 /**
- * Server-only helpers for the Stripe payment routes.
+ * Server-only Stripe instance and helpers for the payment routes.
  * STRIPE_SECRET_KEY is read here and never reaches the browser.
  * The Express backend base is /api (MentorLagbe pattern, no /api/v1).
  */

@@ -3,18 +3,24 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarCheck2, CalendarClock, CheckCircle2, MapPin, Package, Plus, Users, Wallet, Hourglass } from "lucide-react";
 import { demoBookings, demoPayments, monthlyBookings } from "@/lib/demo-data";
-import { loadManagerBookings, loadManagerPackages, loadManagerPayments, monthlyRevenueFromPayments, updateBookingStatusResult } from "@/lib/api";
-import { bdt, cn, demoMode } from "@/lib/utils";
+import { loadManagerBookings } from "@/lib/api/bookings";
+import { loadManagerPackages } from "@/lib/api/packages";
+import { loadManagerPayments } from "@/lib/api/payments";
+import { monthlyRevenueFromPayments } from "@/lib/formatters";
+import { updateBookingStatusResult } from "@/lib/actions/bookings";
+import { cn, demoMode } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { DataNotice } from "@/components/ui/data-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { ViewAllLink } from "@/components/ui/view-all-link";
-import { fmtDate } from "@/lib/format-date";
+import { fmtDate } from "@/lib/formatters";
 import { MonthlyBarChart } from "@/components/dashboard/monthly-bar-chart";
 import { useToast } from "@/components/ui/use-toast";
-import type { Booking, BookingStatus, Payment } from "@/types";
+import type { Booking, BookingStatus } from "@/lib/types/bookings";
+import type { Payment } from "@/lib/types/payments";
 
 export default function ManagerDashboardPage() {
   const { toast } = useToast();

@@ -1,6 +1,6 @@
 "use client";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import type { StatusSlice } from "@/types";
+import type { StatusSlice } from "@/lib/types/home";
 
 /**
  * Charts render only the data the page passes in. Pages pass demo series

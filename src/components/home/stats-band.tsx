@@ -2,7 +2,7 @@
 import { motion } from "framer-motion";
 import { cn, demoMode } from "@/lib/utils";
 import { fadeUp } from "@/components/home/fade-up";
-import type { HomeStats } from "@/types";
+import type { HomeStats } from "@/lib/types/home";
 
 const STATS = [
   { value: "2,500+", label: "Happy hosts served" },

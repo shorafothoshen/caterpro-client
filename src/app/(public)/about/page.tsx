@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, BadgeCheck, HandCoins, Star, Tags } from "lucide-react";
 import { IMAGES, testimonials as demoTestimonials } from "@/lib/demo-data";
-import { loadHomeStats, loadTestimonials } from "@/lib/api";
+import { loadHomeStats, loadTestimonials } from "@/lib/api/home";
 import { demoMode } from "@/lib/utils";
-import type { HomeStats, Testimonial } from "@/types";
+import type { HomeStats, Testimonial } from "@/lib/types/home";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 

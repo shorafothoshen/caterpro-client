@@ -2,8 +2,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Star, Users } from "lucide-react";
-import { bdt } from "@/lib/utils";
-import type { CateringPackage } from "@/types";
+import { bdt } from "@/lib/formatters";
+import type { CateringPackage } from "@/lib/types/packages";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 export function PackageCard({ pkg }: { pkg: CateringPackage }) {

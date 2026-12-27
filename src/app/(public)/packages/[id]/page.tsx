@@ -3,8 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { use, useEffect, useState, type FormEvent } from "react";
 import { BadgeCheck, Camera, ChefHat, Clock, Heart, MapPin, Minus, Plus, ShieldCheck, Sparkles, Star, Truck, Users, UtensilsCrossed } from "lucide-react";
-import { createBookingRequest, fetchPackage } from "@/lib/api";
-import { bdt, cn } from "@/lib/utils";
+import { createBookingRequest } from "@/lib/actions/bookings";
+import { fetchPackage } from "@/lib/api/packages";
+import { cn } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +15,7 @@ import { Modal } from "@/components/ui/modal";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/use-toast";
-import type { CateringPackage, FoodCategory } from "@/types";
+import type { CateringPackage, FoodCategory } from "@/lib/types/packages";
 
 const TABS: FoodCategory[] = ["Appetizer", "Main Course", "Dessert", "Beverage"];
 

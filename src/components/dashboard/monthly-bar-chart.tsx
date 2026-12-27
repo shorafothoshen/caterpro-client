@@ -1,7 +1,7 @@
 "use client";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { bdt } from "@/lib/utils";
-import type { MonthlyPoint } from "@/types";
+import { bdt } from "@/lib/formatters";
+import type { MonthlyPoint } from "@/lib/types/home";
 
 /**
  * Charts render only the data the page passes in. Pages pass demo series

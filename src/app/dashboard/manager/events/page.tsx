@@ -2,18 +2,20 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, CalendarDays, MapPin, Users } from "lucide-react";
-import { loadManagerBookings, updateBookingStatusResult } from "@/lib/api";
+import { loadManagerBookings } from "@/lib/api/bookings";
+import { updateBookingStatusResult } from "@/lib/actions/bookings";
 import { demoBookings } from "@/lib/demo-data";
-import { bdt, cn, demoMode } from "@/lib/utils";
+import { cn, demoMode } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DataNotice } from "@/components/ui/data-notice";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { StatusStepper } from "@/components/dashboard/status-stepper";
-import { fmtDate } from "@/lib/format-date";
+import { fmtDate } from "@/lib/formatters";
 import { useToast } from "@/components/ui/use-toast";
-import type { Booking, BookingStatus } from "@/types";
+import type { Booking, BookingStatus } from "@/lib/types/bookings";
 
 const NEXT: Partial<
   Record<BookingStatus, { status: BookingStatus; label: string }>

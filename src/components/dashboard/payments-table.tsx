@@ -1,8 +1,8 @@
 "use client";
-import { bdt } from "@/lib/utils";
+import { bdt } from "@/lib/formatters";
 import { PaymentBadge } from "@/components/dashboard/payment-badge";
-import type { Payment } from "@/types";
-import { fmtDate } from "@/lib/format-date";
+import type { Payment } from "@/lib/types/payments";
+import { fmtDate } from "@/lib/formatters";
 export function PaymentsTable({ payments, showManager = false }: { payments: Payment[]; showManager?: boolean }) {
   return (
     <div className="overflow-x-auto">

@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Search } from "lucide-react";
 import { demoUsers } from "@/lib/demo-data";
-import { loadAdminUsers, updateAdminUser } from "@/lib/api";
+import { loadAdminUsers } from "@/lib/api/admin";
+import { updateAdminUser } from "@/lib/actions/users";
 import { demoMode } from "@/lib/utils";
 import { DataNotice } from "@/components/ui/data-notice";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
-import type { AdminUser, Role } from "@/types";
+import type { AdminUser, Role } from "@/lib/types/users";
 
 export function AdminUsers({ role }: { role: "manager" | "customer" }) {
   const { toast } = useToast();
