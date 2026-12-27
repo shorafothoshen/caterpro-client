@@ -3,6 +3,9 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
 
+// Same pattern as the HireLoop client lib/core/server.ts, with one
+// CaterPro difference: the Express backend verifies a BetterAuth JWT
+// (JWKS), so getToken returns the JWT, not the session token.
 
 export const getSession = async () => {
   try {
@@ -11,7 +14,7 @@ export const getSession = async () => {
     });
     return session;
   } catch {
-    // Auth env missing (demo preview) - treat as no session.
+    // Auth env missing or session invalid - treat as no session.
     return null;
   }
 };

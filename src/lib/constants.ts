@@ -1,5 +1,4 @@
 import type { BookingStatus } from "@/lib/types/bookings";
-export const CATEGORIES = ["Wedding", "Corporate", "Birthday", "Outdoor", "Family"] as const;
 export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
   pending: "Pending", confirmed: "Confirmed", preparation: "Preparation",
   "in-progress": "In Progress", completed: "Completed", rejected: "Rejected", cancelled: "Cancelled",
@@ -17,3 +16,15 @@ export const STATUS_STEPS: { key: BookingStatus | "paid"; label: string; hint: s
   { key: "completed", label: "Completed", hint: "Event finished" },
   { key: "paid", label: "Paid", hint: "Payment settled" },
 ];
+
+const img = (id: string, w = 1200) => `https://images.unsplash.com/${id}?q=80&w=${w}&auto=format&fit=crop`;
+
+/** Static design photography for hero/about/auth sections (not platform data). */
+export const IMAGES = {
+  hero: img("photo-1555244162-803834f70033", 1400),
+  heroSmall: img("photo-1551024506-0bccd828d307", 800),
+  banquet: img("photo-1511795409834-ef04bbd61622", 1400),
+  chef: img("photo-1600565193348-f74bd3c7ccdf", 1000),
+  table: img("photo-1414235077428-338989a2e8c0", 1200),
+  emptyPlate: img("photo-1546833999-b9f581a1996d", 1200),
+};

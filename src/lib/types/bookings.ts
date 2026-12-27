@@ -14,6 +14,5 @@ export interface Booking {
   packageSnapshot?: { menuItems: MenuItem[] };
 }
 export type CreateBookingResult =
-  | { ok: true; demo: false; booking: Booking | null }
-  | { ok: true; demo: true }
-  | { ok: false; demo: false; error: string };
+  | { ok: true; booking: Booking | null }
+  | { ok: false; error: string };

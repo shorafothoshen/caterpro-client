@@ -1,10 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Clock3, Wallet, XCircle } from "lucide-react";
-import { demoBookings, demoPayments } from "@/lib/demo-data";
 import { loadAdminStats } from "@/lib/api/admin";
 import { loadAdminTransactions } from "@/lib/api/payments";
-import { cn, demoMode } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { bdt } from "@/lib/formatters";
 import { Card } from "@/components/ui/card";
 import { DataNotice } from "@/components/ui/data-notice";
@@ -28,7 +27,7 @@ export default function AdminTransactionsPage() {
     useState<(typeof FILTERS)[number]["value"]>("all");
   const [payments, setPayments] = useState<Payment[] | null>(null);
   const [stats, setStats] = useState<AdminStats | null>(null);
-  const [source, setSource] = useState<"loading" | "real" | "demo">("loading");
+  const [source, setSource] = useState<"loading" | "real">("loading");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -41,9 +40,6 @@ export default function AdminTransactionsPage() {
           setStats(statsResult.ok ? statsResult.data : null);
           setSource("real");
           if (!statsResult.ok) setError(statsResult.error);
-        } else if (txResult.fallback && demoMode()) {
-          setPayments(demoPayments);
-          setSource("demo");
         } else {
           setPayments([]);
           setSource("real");
@@ -52,53 +48,38 @@ export default function AdminTransactionsPage() {
       })
       .catch(() => {
         if (!active) return;
-        if (demoMode()) {
-          setPayments(demoPayments);
-          setSource("demo");
-        } else {
-          setPayments([]);
-          setSource("real");
-          setError("Could not load transactions. Please try again.");
-        }
+        setPayments([]);
+        setSource("real");
+        setError("Could not load transactions. The server may be unreachable - please try again.");
       });
     return () => {
       active = false;
     };
   }, []);
 
-  const demo = source === "demo";
   const all = useMemo(() => payments ?? [], [payments]);
   const filtered = useMemo(
     () => (filter === "all" ? all : all.filter((pay) => pay.status === filter)),
     [filter, all],
   );
-  const awaiting = demo
-    ? demoBookings.filter(
-        (b) => b.status === "completed" && b.paymentStatus !== "paid",
-      )
-    : (stats?.awaitingPayment ?? []);
-  const revenue = demo
-    ? 4860000
-    : (stats?.totalRevenue ??
-      all
-        .filter((pay) => pay.status === "paid")
-        .reduce((sum, pay) => sum + pay.amount, 0));
-  const successful = demo
-    ? 942
-    : (stats?.totalPaidPayments ??
-      all.filter((pay) => pay.status === "paid").length);
-  const pending = demo
-    ? 38
-    : all.filter((pay) => pay.status === "pending" || pay.status === "unpaid")
-        .length;
-  const failed = demo
-    ? 12
-    : all.filter((pay) => pay.status === "failed").length;
+  const awaiting = stats?.awaitingPayment ?? [];
+  const revenue =
+    stats?.totalRevenue ??
+    all
+      .filter((pay) => pay.status === "paid")
+      .reduce((sum, pay) => sum + pay.amount, 0);
+  const successful =
+    stats?.totalPaidPayments ??
+    all.filter((pay) => pay.status === "paid").length;
+  const pending = all.filter(
+    (pay) => pay.status === "pending" || pay.status === "unpaid",
+  ).length;
+  const failed = all.filter((pay) => pay.status === "failed").length;
   const loading = source === "loading";
 
   return (
     <div className="space-y-6">
-      {error && <DataNotice message={error} />}
+      {error && <div className="flex flex-wrap items-center gap-3"><div className="flex-1"><DataNotice message={error} /></div><button onClick={() => window.location.reload()} className="rounded-full border border-border-warm bg-white px-4 py-2 text-sm font-semibold text-burgundy hover:border-burgundy">Retry</button></div>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Total Platform Revenue"
@@ -157,7 +138,11 @@ export default function AdminTransactionsPage() {
         <h2 className="px-5 pb-2 pt-5 font-heading text-2xl font-semibold">
           Completed Bookings Awaiting Payment
         </h2>
-        <BookingsTable bookings={awaiting} showCustomer showPayNow={false} />
+        {loading ? (
+          <p className="px-5 py-12 text-center text-sm text-muted-warm">Loading bookings awaiting payment...</p>
+        ) : (
+          <BookingsTable bookings={awaiting} showCustomer showPayNow={false} />
+        )}
       </Card>
     </div>
   );

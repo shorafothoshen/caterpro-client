@@ -3,8 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { loadAdminBookings } from "@/lib/api/bookings";
 import { DataNotice } from "@/components/ui/data-notice";
-import { demoBookings } from "@/lib/demo-data";
-import { cn, demoMode } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -25,8 +24,8 @@ export default function AdminBookingsPage() {
     useState<(typeof STATUS_FILTERS)[number]["value"]>("all");
   const [payment, setPayment] = useState<PaymentStatus | "all">("all");
   const [search, setSearch] = useState("");
-  // null = still loading. A real empty list stays empty; demo bookings are
-  // used only when the API did not answer and demo mode is on.
+  // null = still loading. A real empty list stays empty and shows the
+  // table empty state; only a failed load shows an error.
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [error, setError] = useState("");
 
@@ -36,14 +35,16 @@ export default function AdminBookingsPage() {
       .then((result) => {
         if (!active) return;
         if (result.ok) setBookings(result.data);
-        else if (result.fallback && demoMode()) setBookings(demoBookings);
         else {
           setBookings([]);
           setError(result.error);
         }
       })
       .catch(() => {
-        if (active) setBookings(demoMode() ? demoBookings : []);
+        if (active) {
+          setBookings([]);
+          setError("Could not load bookings. The server may be unreachable - please try again.");
+        }
       });
     return () => {
       active = false;
@@ -109,8 +110,9 @@ export default function AdminBookingsPage() {
         </div>
       </div>
       {error && (
-        <div className="mt-5">
-          <DataNotice message={error} />
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="flex-1"><DataNotice message={error} /></div>
+          <button onClick={() => window.location.reload()} className="rounded-full border border-border-warm bg-white px-4 py-2 text-sm font-semibold text-burgundy hover:border-burgundy">Retry</button>
         </div>
       )}
       <Card className="mt-5 overflow-hidden">

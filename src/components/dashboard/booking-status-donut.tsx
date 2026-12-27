@@ -3,9 +3,8 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import type { StatusSlice } from "@/lib/types/home";
 
 /**
- * Charts render only the data the page passes in. Pages pass demo series
- * in demo mode and series computed from real API rows otherwise, so an
- * empty real dataset shows an honest empty state, never demo numbers.
+ * Charts render only the data the page passes in, computed from real
+ * API rows, so an empty dataset shows an honest empty state.
  */
 export function BookingStatusDonut({ data = [] }: { data?: StatusSlice[] }) {
   const total = data.reduce((s, d) => s + d.value, 0);

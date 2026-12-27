@@ -58,17 +58,15 @@ export default function PackageDetailsPage({ params }: { params: Promise<{ id: s
     const result = await createBookingRequest({ packageId: pkg.id, guestCount: guests, ...form });
     setSubmitting(false);
     if (!result.ok) {
-      // Real server error (or not logged in with demo mode off): keep the
-      // modal open so the customer can fix the problem and try again.
+      // Real server error (or not logged in): keep the modal open so
+      // the customer can fix the problem and try again.
       toast({ title: "Booking request failed", description: result.error, variant: "error" });
       return;
     }
     setBookingOpen(false);
     toast({
       title: "Booking request sent",
-      description: result.demo
-        ? "Demo mode preview: nothing was sent to a server. Log in with the server running to send a real request."
-        : "Your request is saved. The catering manager will review and confirm it from their dashboard.",
+      description: "Your request is saved. The catering manager will review and confirm it from their dashboard.",
       variant: "success",
     });
   }

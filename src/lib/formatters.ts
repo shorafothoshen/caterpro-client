@@ -51,8 +51,8 @@ export function monthlyRevenueFromPayments(payments: Payment[]): MonthlyPoint[] 
   return rows.map((row) => row.point);
 }
 
-/** Bookings per month from real booking rows (created date, event date as
- * the demo-data fallback). */
+/** Bookings per month from real booking rows (created date, or the
+ * event date when no created date is present). */
 export function monthlyBookingsFromBookings(bookings: Booking[]): MonthlyPoint[] {
   const rows = lastSixMonths();
   const byKey = new Map(rows.map((row) => [row.key, row.point]));

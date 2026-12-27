@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { ChevronDown, LogOut, LayoutDashboard, Menu, X } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
-import { cn, demoMode } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ClocheLogo } from "@/components/layout/cloche-logo";
 const NAV = [
@@ -18,8 +18,8 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const user = session?.user;
-  const showAccount = Boolean(user) || demoMode();
-  const displayName = user?.name ?? "Shorafot Hossain";
+  const showAccount = Boolean(user);
+  const displayName = user?.name ?? "";
   const role = (user as { role?: string } | undefined)?.role ?? "customer";
 
   return (

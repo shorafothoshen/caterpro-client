@@ -16,8 +16,7 @@ import {
 } from "lucide-react";
 import { cancelBooking } from "@/lib/actions/bookings";
 import { fetchBookingById, loadBookingById } from "@/lib/api/bookings";
-import { demoBookings, demoPackages } from "@/lib/demo-data";
-import { demoMode } from "@/lib/utils";
+import { fetchPackage } from "@/lib/api/packages";
 import { bdt } from "@/lib/formatters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,7 +28,9 @@ import { StatusStepper } from "@/components/dashboard/status-stepper";
 import { fmtDate } from "@/lib/formatters";
 import { useToast } from "@/components/ui/use-toast";
 import { PayNowButton } from "@/components/dashboard/pay-now-button";
+import { ReviewForm } from "@/components/dashboard/review-form";
 import type { Booking } from "@/lib/types/bookings";
+import type { MenuItem } from "@/lib/types/packages";
 
 export default function BookingDetailsPage({
   params,
@@ -38,36 +39,40 @@ export default function BookingDetailsPage({
 }) {
   const { id } = use(params);
   const { toast } = useToast();
-  // undefined = still loading, null = not found. "real" bookings came from
-  // the API, so cancel goes to the server; "demo" bookings cancel locally.
+  // undefined = still loading, null = not found / load failed.
   const [booking, setBooking] = useState<Booking | null | undefined>(undefined);
-  const [source, setSource] = useState<"real" | "demo">("demo");
+  const [loadError, setLoadError] = useState("");
+  const [fetchedMenu, setFetchedMenu] = useState<MenuItem[] | null>(null);
   const [cancelling, setCancelling] = useState(false);
 
   useEffect(() => {
     let active = true;
-    const demoFallback = () => {
-      if (!active) return;
-      setSource("demo");
-      setBooking(
-        demoMode()
-          ? (demoBookings.find((b) => b.id === id) ?? demoBookings[0])
-          : null,
-      );
-    };
     loadBookingById(id)
       .then((result) => {
         if (!active) return;
         if (result.ok && result.data) {
-          setSource("real");
           setBooking(result.data);
-        } else if (!result.ok && result.fallback && demoMode()) demoFallback();
-        else {
-          setSource("real");
+          // Menu from the booking snapshot; if the server did not send
+          // one, load the package itself for its current menu.
+          if (!result.data.packageSnapshot?.menuItems?.length && result.data.packageId) {
+            fetchPackage(result.data.packageId)
+              .then((pkg) => { if (active) setFetchedMenu(pkg?.menuItems ?? []); })
+              .catch(() => { if (active) setFetchedMenu([]); });
+          } else {
+            setFetchedMenu([]);
+          }
+        } else if (result.ok) {
+          setBooking(null);
+        } else {
+          setLoadError(result.error);
           setBooking(null);
         }
       })
-      .catch(demoFallback);
+      .catch(() => {
+        if (!active) return;
+        setLoadError("Could not load this booking. The server may be unreachable - please try again.");
+        setBooking(null);
+      });
     return () => {
       active = false;
     };
@@ -113,10 +118,7 @@ export default function BookingDetailsPage({
             variant: "success",
           });
           const real = await fetchBookingById(id).catch(() => null);
-          if (real !== null) {
-            setSource("real");
-            setBooking(real);
-          }
+          if (real !== null) setBooking(real);
         } else {
           toast({
             title: "Payment verification failed",
@@ -147,32 +149,33 @@ export default function BookingDetailsPage({
       </p>
     );
   if (!booking)
-    return (
+    return loadError ? (
+      <EmptyState
+        title="Could not load booking"
+        message={loadError}
+        action={
+          <Button variant="outline" onClick={() => window.location.reload()}>
+            Retry
+          </Button>
+        }
+      />
+    ) : (
       <EmptyState
         title="Booking not found"
         message="This booking does not exist, or it does not belong to your account."
       />
     );
 
-  const pkg = demoPackages.find((p) => p.id === booking.packageId);
   const menuItems =
-    booking.packageSnapshot?.menuItems ??
-    (source === "demo" ? (pkg?.menuItems ?? []) : []);
+    booking.packageSnapshot?.menuItems?.length
+      ? booking.packageSnapshot.menuItems
+      : (fetchedMenu ?? []);
+  const menuLoading = !booking.packageSnapshot?.menuItems?.length && fetchedMenu === null;
   const status = booking.status;
   const canPay = status === "completed" && booking.paymentStatus !== "paid";
 
   async function handleCancel() {
     if (!booking || cancelling) return;
-    if (source === "demo") {
-      setBooking({ ...booking, status: "cancelled" });
-      toast({
-        title: "Booking cancelled",
-        description:
-          "Demo mode preview: the cancellation was applied locally only.",
-        variant: "success",
-      });
-      return;
-    }
     setCancelling(true);
     const updated = await cancelBooking(booking.id).catch(() => null);
     setCancelling(false);
@@ -295,6 +298,18 @@ export default function BookingDetailsPage({
                 items
               </span>
             </div>
+            {menuLoading ? (
+              <div className="mt-5 space-y-3" aria-label="Loading menu">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="h-6 animate-pulse rounded bg-[#F7EAD7]" />
+                ))}
+              </div>
+            ) : menuItems.length === 0 ? (
+              <p className="mt-5 text-sm leading-6 text-muted-warm">
+                No menu items are listed for this booking yet. The catering
+                manager can confirm the menu with you before the event.
+              </p>
+            ) : null}
             <ul className="mt-5 space-y-4">
               {menuItems.slice(0, 8).map((item) => (
                 <li key={item.name} className="flex items-baseline gap-3">
@@ -382,6 +397,9 @@ export default function BookingDetailsPage({
           >
             <Download className="h-4 w-4" /> Download Invoice
           </Button>
+          {status === "completed" && booking.paymentStatus === "paid" && (
+            <ReviewForm bookingId={booking.id} />
+          )}
           {status === "pending" && (
             <Button
               variant="danger"

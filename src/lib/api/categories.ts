@@ -1,11 +1,11 @@
 "use server";
+import { getApiBaseUrl } from "@/lib/core/api-url";
 import { NETWORK_ERROR, publicFetch } from "@/lib/core/helpers";
 import { normalizeCategory } from "@/lib/api/normalize";
 import type { LoadResult } from "@/lib/types/api";
 import type { Category } from "@/lib/types/packages";
-import { demoMode } from "@/lib/utils";
 
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+const BASE_URL = getApiBaseUrl();
 
 // categories related apis
 
@@ -22,18 +22,17 @@ export const loadCategories = async (): Promise<LoadResult<Category[]>> => {
         : [],
     };
   }
-  if (result.kind === "http-error") return { ok: false, error: result.message, fallback: false };
-  return { ok: false, error: NETWORK_ERROR, fallback: true };
+  if (result.kind === "http-error") return { ok: false, error: result.message };
+  return { ok: false, error: NETWORK_ERROR };
 };
 
-/** Category names for filter and form dropdowns. Falls back to the
- * built-in list in demo mode, on error, or when the server has no
- * categories yet, so the UI never breaks. */
-export const loadCategoryNames = async (fallback: readonly string[]): Promise<string[]> => {
-  if (demoMode()) return [...fallback];
+/** Category names for filter and form dropdowns, from the server
+ * only. Empty when the server has no categories yet or cannot be
+ * reached, so callers show a meaningful empty note. */
+export const loadCategoryNames = async (): Promise<string[]> => {
   const result = await loadCategories();
-  if (result.ok && result.data.length) {
+  if (result.ok) {
     return result.data.map((cat) => cat.name).filter(Boolean);
   }
-  return [...fallback];
+  return [];
 };

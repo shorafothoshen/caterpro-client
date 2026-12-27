@@ -4,9 +4,8 @@ import { bdt } from "@/lib/formatters";
 import type { MonthlyPoint } from "@/lib/types/home";
 
 /**
- * Charts render only the data the page passes in. Pages pass demo series
- * in demo mode and series computed from real API rows otherwise, so an
- * empty real dataset shows an honest empty state, never demo numbers.
+ * Charts render only the data the page passes in, computed from real
+ * API rows, so an empty dataset shows an honest empty state.
  */
 export function MonthlyBarChart({
   metric = "bookings",

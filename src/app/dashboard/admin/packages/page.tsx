@@ -3,12 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Eye, EyeOff, Search, Trash2 } from "lucide-react";
-import { demoPackages } from "@/lib/demo-data";
 import { deletePackage, updatePackageVisibility } from "@/lib/actions/packages";
 import { loadAdminPackages } from "@/lib/api/packages";
-import { demoMode } from "@/lib/utils";
 import { DataNotice } from "@/components/ui/data-notice";
-import { CATEGORIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { bdt } from "@/lib/formatters";
 import { Badge } from "@/components/ui/badge";
@@ -29,14 +26,16 @@ export default function AdminPackagesPage() {
       .then((result) => {
         if (!active) return;
         if (result.ok) setPackages(result.data);
-        else if (result.fallback && demoMode()) setPackages(demoPackages);
         else {
           setPackages([]);
           setError(result.error);
         }
       })
       .catch(() => {
-        if (active) setPackages(demoMode() ? demoPackages : []);
+        if (active) {
+          setPackages([]);
+          setError("Could not load packages. The server may be unreachable - please try again.");
+        }
       });
     return () => {
       active = false;
@@ -75,14 +74,8 @@ export default function AdminPackagesPage() {
       ),
     );
     toast({
-      title: result.demo
-        ? "Demo mode preview"
-        : nextVisible
-          ? "Package visible"
-          : "Package hidden",
-      description: result.demo
-        ? "The change was applied locally only."
-        : `${pkg.name} ${nextVisible ? "is now shown to customers" : "is hidden from customers"}.`,
+      title: nextVisible ? "Package visible" : "Package hidden",
+      description: `${pkg.name} ${nextVisible ? "is now shown to customers" : "is hidden from customers"}.`,
       variant: "success",
     });
   }
@@ -102,10 +95,8 @@ export default function AdminPackagesPage() {
     }
     setPackages((l) => (l ?? []).filter((pkg) => pkg.id !== target.id));
     toast({
-      title: result.demo ? "Demo mode preview" : "Package deleted",
-      description: result.demo
-        ? "The package was removed locally only."
-        : "The package has been removed.",
+      title: "Package deleted",
+      description: "The package has been removed.",
       variant: "success",
     });
   }
@@ -114,7 +105,7 @@ export default function AdminPackagesPage() {
     <div>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap gap-2">
-          {["All", ...CATEGORIES].map((c) => (
+          {["All", ...Array.from(new Set((packages ?? []).map((p) => p.category)))].map((c) => (
             <button
               key={c}
               onClick={() => setCategory(c)}
@@ -141,8 +132,9 @@ export default function AdminPackagesPage() {
         </div>
       </div>
       {error && (
-        <div className="mt-5">
-          <DataNotice message={error} />
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="flex-1"><DataNotice message={error} /></div>
+          <button onClick={() => window.location.reload()} className="rounded-full border border-border-warm bg-white px-4 py-2 text-sm font-semibold text-burgundy hover:border-burgundy">Retry</button>
         </div>
       )}
       <Card className="mt-5 overflow-hidden">
@@ -253,7 +245,11 @@ export default function AdminPackagesPage() {
                   >
                     {packages === null
                       ? "Loading packages..."
-                      : "No packages match your filters."}
+                      : error
+                        ? "Packages could not be loaded."
+                        : packages.length === 0
+                          ? "No packages yet. Packages created by catering managers will appear here."
+                          : "No packages match your filters."}
                   </td>
                 </tr>
               )}

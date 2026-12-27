@@ -1,9 +1,10 @@
 "use server";
+import { getApiBaseUrl } from "@/lib/core/api-url";
 import { authedMutation } from "@/lib/core/helpers";
 import { normalizeBooking } from "@/lib/api/normalize";
 import type { Booking, BookingStatus, CreateBookingResult } from "@/lib/types/bookings";
 
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+const BASE_URL = getApiBaseUrl();
 
 // bookings related actions
 
@@ -17,11 +18,9 @@ export const createBookingRequest = async (
     payload,
     (data) => normalizeBooking(data as Record<string, unknown>)
   );
-  if (result.ok && !result.demo) return { ok: true, demo: false, booking: result.data };
-  if (result.ok && result.demo) return { ok: true, demo: true };
+  if (result.ok) return { ok: true, booking: result.data };
   return {
     ok: false,
-    demo: false,
     error:
       result.error === "Please log in to see this page."
         ? "Please log in as a customer to send a booking request."

@@ -18,7 +18,7 @@ export function CategoriesSection({ categories }: { categories: Category[] }) {
         </motion.div>
         {categories.length === 0 && (
           <p className="mt-12 rounded-3xl border border-dashed border-border-warm bg-white px-6 py-14 text-center text-muted-warm">
-            Categories are not available right now. Please check back soon.
+            No categories yet. Categories added by the admin will appear here.
           </p>
         )}
         <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">

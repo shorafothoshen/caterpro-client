@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, BadgeCheck, HandCoins, MapPin, ShieldCheck, Tags } from "lucide-react";
-import { IMAGES } from "@/lib/demo-data";
+import { IMAGES } from "@/lib/constants";
 import { fadeUp } from "@/components/home/fade-up";
 
 export function WhyChoose() {

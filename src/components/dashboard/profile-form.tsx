@@ -5,37 +5,22 @@ import Image from "next/image";
 import { loadMyProfile } from "@/lib/api/users";
 import { updateMyProfile } from "@/lib/actions/users";
 import { useSession } from "@/lib/auth-client";
-import { demoMode } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { DataNotice } from "@/components/ui/data-notice";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { useToast } from "@/components/ui/use-toast";
 import type { UserProfile } from "@/lib/types/users";
-
-const demoProfile = (business: boolean): UserProfile => ({
-  id: "demo",
-  name: business ? "Rafiqul Islam" : "Shorafot Hossain",
-  email: business ? "rafiqul@dhakaroyal.com" : "shorafot@gmail.com",
-  phone: "+880 1700-000000",
-  role: business ? "manager" : "customer",
-  image: "",
-  businessName: business ? "Dhaka Royal Catering" : "",
-  businessDescription: business
-    ? "Premium wedding and corporate catering across Dhaka, known for royal biryani, live kebab counters and professional service."
-    : "",
-  address: business ? "House 12, Road 5, Dhanmondi, Dhaka" : "Dhaka, Bangladesh",
-  isActive: true,
-});
 
 export function ProfileForm({ business = false }: { business?: boolean }) {
   const { toast } = useToast();
   const { data: session } = useSession();
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [source, setSource] = useState<"loading" | "real" | "demo">("loading");
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -43,6 +28,7 @@ export function ProfileForm({ business = false }: { business?: boolean }) {
     let active = true;
     loadMyProfile().then((result) => {
       if (!active) return;
+      setLoading(false);
       if (result.ok) {
         // Fill gaps from the session so a fresh account still shows its
         // registered name and email before the first profile save.
@@ -51,28 +37,13 @@ export function ProfileForm({ business = false }: { business?: boolean }) {
           name: result.data.name || session?.user?.name || "",
           email: result.data.email || session?.user?.email || "",
         });
-        setSource("real");
-      } else if (result.fallback && demoMode()) {
-        setProfile(demoProfile(business));
-        setSource("demo");
       } else {
-        setProfile({
-          ...demoProfile(business),
-          id: session?.user?.id ?? "",
-          name: session?.user?.name ?? "",
-          email: session?.user?.email ?? "",
-          phone: "",
-          businessName: "",
-          businessDescription: "",
-          address: "",
-        });
-        setSource("real");
-        setError(result.error);
+        setError(result.error || "Could not load your profile from the server. Please try again in a moment.");
       }
     }).catch(() => {
       if (!active) return;
-      if (demoMode()) { setProfile(demoProfile(business)); setSource("demo"); }
-      else setError("Could not load your profile. Please try again.");
+      setLoading(false);
+      setError("Could not load your profile from the server. Please try again in a moment.");
     });
     return () => { active = false; };
     // session identity only fills gaps on first load
@@ -105,10 +76,8 @@ export function ProfileForm({ business = false }: { business?: boolean }) {
     }
     if (result.data) setProfile(result.data);
     toast({
-      title: result.demo ? "Demo mode preview" : "Profile updated",
-      description: result.demo
-        ? "The change was applied locally only. Nothing was sent to a server."
-        : "Your changes have been saved.",
+      title: "Profile updated",
+      description: "Your changes have been saved.",
       variant: "success",
     });
   }
@@ -122,7 +91,7 @@ export function ProfileForm({ business = false }: { business?: boolean }) {
 
   return (
     <div className="space-y-6">
-      {error && <DataNotice message={error} />}
+      {error && <div className="flex flex-wrap items-center gap-3"><div className="flex-1"><DataNotice message={error} /></div><Button variant="outline" onClick={() => window.location.reload()}>Retry</Button></div>}
       <div className="grid items-start gap-6 xl:grid-cols-[340px_1fr]">
         <Card className="p-7 text-center">
           <div className="relative mx-auto w-fit">
@@ -132,7 +101,7 @@ export function ProfileForm({ business = false }: { business?: boolean }) {
               <span className="flex h-32 w-32 items-center justify-center rounded-full bg-burgundy font-heading text-5xl font-semibold text-ivory">{(displayName || "C").charAt(0)}</span>
             )}
           </div>
-          <h2 className="mt-4 font-heading text-2xl font-semibold">{source === "loading" ? "Loading..." : displayName}</h2>
+          {loading ? <Skeleton className="mx-auto mt-4 h-8 w-44" /> : <h2 className="mt-4 font-heading text-2xl font-semibold">{profile ? displayName : "Profile unavailable"}</h2>}
           <p className="text-sm text-muted-warm">{subtitle}</p>
           <span className="mt-4 inline-block rounded-full bg-[#FBEED3] px-3.5 py-1.5 text-xs font-bold text-burgundy">{business ? "VERIFIED PARTNER" : "CUSTOMER ACCOUNT"}</span>
         </Card>
@@ -145,12 +114,12 @@ export function ProfileForm({ business = false }: { business?: boolean }) {
             <div><Label>{business ? "Business Address" : "Address"}</Label><Input value={profile?.address ?? ""} onChange={(e) => set({ address: e.target.value })} disabled={!profile} /></div>
             {!business && (
               <div className="sm:col-span-2">
-                <ImageUpload label="Profile Photo" name="caterpro-profile" value={profile?.image ?? ""} onChange={(url) => set({ image: url })} disabled={!profile} />
+                <ImageUpload label="Profile Photo" title="Add your profile photo" helper="This photo will show on your account and bookings. JPG or PNG, up to 10MB." name="caterpro-profile" value={profile?.image ?? ""} onChange={(url) => set({ image: url })} disabled={!profile} />
               </div>
             )}
             {business && <>
               <div><Label>Business Name</Label><Input value={profile?.businessName ?? ""} onChange={(e) => set({ businessName: e.target.value })} required disabled={!profile} /></div>
-              <ImageUpload label="Business Image" name="caterpro-business" value={profile?.image ?? ""} onChange={(url) => set({ image: url })} disabled={!profile} />
+              <ImageUpload label="Business Image" title="Add your business photo" helper="Customers will see this photo on your packages. JPG or PNG, up to 10MB." name="caterpro-business" value={profile?.image ?? ""} onChange={(url) => set({ image: url })} disabled={!profile} />
               <div className="sm:col-span-2"><Label>Business Description</Label>
                 <Textarea rows={4} value={profile?.businessDescription ?? ""} onChange={(e) => set({ businessDescription: e.target.value })} disabled={!profile} /></div>
             </>}

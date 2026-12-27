@@ -5,12 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircleHeart, Minus, SendHorizonal, Sparkles, X } from "lucide-react";
 import { askAssistant } from "@/lib/api/ai";
-import { fetchPackages } from "@/lib/api/packages";
 import { bdt } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import type { CateringPackage } from "@/lib/types/packages";
 
-import { localAssistantAnswer } from "@/lib/ai-local-answer";
 import type { AssistantMessage } from "@/lib/types/ai";
 
 const CHIPS = ["Wedding packages", "Under BDT 500/person", "Birthday for 80 guests, budget 40000", "How does payment work?"];
@@ -34,15 +31,12 @@ export function AiAssistant() {
     let answer: AssistantMessage | null = null;
     try {
       answer = await askAssistant(text);
-    } catch { /* Gemini endpoint not running yet - local fallback below */ }
+    } catch { answer = null; }
     if (!answer) {
-      // Local fallback recommends from the same package list the site
-      // shows: real API packages, or demo packages only in demo mode.
-      const pool = await fetchPackages().catch(() => [] as CateringPackage[]);
-      answer = localAssistantAnswer(text, pool);
+      answer = { role: "assistant", text: "I could not reach the assistant server right now. Please try again in a moment." };
     }
     setTyping(false);
-    setMessages((m) => [...m, answer as AssistantMessage]);
+    setMessages((m) => [...m, answer]);
   }
 
   return (

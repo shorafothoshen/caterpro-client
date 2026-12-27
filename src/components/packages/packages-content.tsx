@@ -4,9 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
 import { fetchPackagesPage } from "@/lib/api/packages";
 import { loadCategoryNames } from "@/lib/api/categories";
-import { demoPackages } from "@/lib/demo-data";
-import { CATEGORIES } from "@/lib/constants";
-import { cn, demoMode } from "@/lib/utils";
+import { DataNotice } from "@/components/ui/data-notice";
+import { cn } from "@/lib/utils";
 import { bdt } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +22,7 @@ export function PackagesContent() {
   const [pageItems, setPageItems] = useState<CateringPackage[] | null>(null);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
-  const [categoryNames, setCategoryNames] = useState<string[]>([...CATEGORIES]);
+  const [categoryNames, setCategoryNames] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string[]>(() => {
     const c = params.get("category");
@@ -34,11 +33,11 @@ export function PackagesContent() {
   const [sort, setSort] = useState("featured");
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [error, setError] = useState("");
 
-  // Category filter options come from the API (built-in list as the
-  // demo/error fallback).
+  // Category filter options come from the API.
   useEffect(() => {
-    loadCategoryNames(CATEGORIES).then(setCategoryNames).catch(() => {});
+    loadCategoryNames().then(setCategoryNames).catch(() => {});
   }, []);
   // Any filter change goes back to page 1 (adjusting state during
   // render, as React recommends instead of an effect).
@@ -49,28 +48,16 @@ export function PackagesContent() {
     setPage(1);
   }
 
-  // Backend search, filter, sort and pagination (v6): the filter state
-  // goes to GET /packages and the server meta drives the pager. Demo
-  // mode keeps the local demo-data path with the same UI. A short
+  // Backend search, filter, sort and pagination: the filter state
+  // goes to GET /packages and the server meta drives the pager. A short
   // debounce keeps typing and the price slider from spamming requests.
+  // Loading shows the skeleton; an empty server page shows the empty
+  // state; only a failed request shows a soft error with retry.
   useEffect(() => {
     let active = true;
     const timer = setTimeout(() => {
-      if (demoMode()) {
-        let list = demoPackages.filter((pkg) => pkg.isVisible);
-        if (search.trim()) list = list.filter((pkg) => pkg.name.toLowerCase().includes(search.trim().toLowerCase()));
-        if (selected.length) list = list.filter((pkg) => selected.includes(pkg.category));
-        list = list.filter((pkg) => pkg.pricePerPerson <= maxPrice);
-        if (minGuests) list = list.filter((pkg) => pkg.minGuests <= minGuests);
-        if (sort === "price-asc") list = [...list].sort((a, b) => a.pricePerPerson - b.pricePerPerson);
-        if (sort === "price-desc") list = [...list].sort((a, b) => b.pricePerPerson - a.pricePerPerson);
-        if (sort === "rating") list = [...list].sort((a, b) => b.rating - a.rating);
-        if (!active) return;
-        setTotal(list.length);
-        setTotalPages(Math.max(1, Math.ceil(list.length / PAGE_SIZE)));
-        setPageItems(list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
-        return;
-      }
+      setPageItems(null);
+      setError("");
       fetchPackagesPage({
         search,
         categories: selected,
@@ -89,9 +76,10 @@ export function PackagesContent() {
           setPageItems([]);
           setTotal(0);
           setTotalPages(1);
+          setError("Could not load packages right now. The server may be unreachable - please try again.");
         }
       }).catch(() => {
-        if (active) { setPageItems([]); setTotal(0); setTotalPages(1); }
+        if (active) { setPageItems([]); setTotal(0); setTotalPages(1); setError("Could not load packages right now. The server may be unreachable - please try again."); }
       });
     }, 300);
     return () => { active = false; clearTimeout(timer); };
@@ -157,8 +145,10 @@ export function PackagesContent() {
             {total > 0 && <p className="text-sm text-muted-warm">Showing {(page - 1) * PAGE_SIZE + 1} - {Math.min(page * PAGE_SIZE, total)} of {total}</p>}
           </div>
           <div className="mt-5">
-            {pageItems === null ? <PackageSkeletonGrid /> : pageItems.length === 0 ? (
-              <EmptyState title="No packages found" message="Try a different search, category or price range - or clear the filters to see every package."
+            {pageItems === null ? <PackageSkeletonGrid /> : error ? (
+              <div className="space-y-4"><DataNotice message={error} /><Button variant="outline" onClick={() => window.location.reload()}>Retry</Button></div>
+            ) : pageItems.length === 0 ? (
+              <EmptyState title="No packages found" message="No packages match right now. Try a different search, category or price range - or clear the filters to see every package."
                 action={<Button onClick={clearFilters}>Clear all filters</Button>} />
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">{pageItems.map((p) => <PackageCard key={p.id} pkg={p} />)}</div>

@@ -1,9 +1,10 @@
 "use server";
+import { getApiBaseUrl } from "@/lib/core/api-url";
 import { NETWORK_ERROR, publicFetch } from "@/lib/core/helpers";
 import type { LoadResult } from "@/lib/types/api";
 import type { HomeStats, Testimonial } from "@/lib/types/home";
 
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+const BASE_URL = getApiBaseUrl();
 
 // home related apis
 
@@ -25,8 +26,8 @@ export const loadHomeStats = async (): Promise<LoadResult<HomeStats>> => {
       },
     };
   }
-  if (result.kind === "http-error") return { ok: false, error: result.message, fallback: false };
-  return { ok: false, error: NETWORK_ERROR, fallback: true };
+  if (result.kind === "http-error") return { ok: false, error: result.message };
+  return { ok: false, error: NETWORK_ERROR };
 };
 
 /** GET /home/testimonials - top rated real reviews. */
@@ -47,6 +48,6 @@ export const loadTestimonials = async (): Promise<LoadResult<Testimonial[]>> => 
         : [],
     };
   }
-  if (result.kind === "http-error") return { ok: false, error: result.message, fallback: false };
-  return { ok: false, error: NETWORK_ERROR, fallback: true };
+  if (result.kind === "http-error") return { ok: false, error: result.message };
+  return { ok: false, error: NETWORK_ERROR };
 };

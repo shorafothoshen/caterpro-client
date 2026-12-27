@@ -2,19 +2,19 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarCheck2, CalendarClock, CheckCircle2, MapPin, Package, Plus, Users, Wallet, Hourglass } from "lucide-react";
-import { demoBookings, demoPayments, monthlyBookings } from "@/lib/demo-data";
 import { loadManagerBookings } from "@/lib/api/bookings";
 import { loadManagerPackages } from "@/lib/api/packages";
 import { loadManagerPayments } from "@/lib/api/payments";
 import { monthlyRevenueFromPayments } from "@/lib/formatters";
 import { updateBookingStatusResult } from "@/lib/actions/bookings";
-import { cn, demoMode } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { bdt } from "@/lib/formatters";
 import { DataNotice } from "@/components/ui/data-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { StatCard } from "@/components/dashboard/stat-card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ViewAllLink } from "@/components/ui/view-all-link";
 import { fmtDate } from "@/lib/formatters";
 import { MonthlyBarChart } from "@/components/dashboard/monthly-bar-chart";
@@ -27,41 +27,40 @@ export default function ManagerDashboardPage() {
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [packageCount, setPackageCount] = useState<number | null>(null);
-  const [source, setSource] = useState<"loading" | "real" | "demo">("loading");
   const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
     Promise.all([loadManagerBookings(), loadManagerPayments(), loadManagerPackages()]).then(
       ([bookingResult, paymentResult, packageResult]) => {
         if (!active) return;
-        if (bookingResult.ok) {
-          setBookings(bookingResult.data);
-          setPayments(paymentResult.ok ? paymentResult.data : []);
-          setPackageCount(packageResult.ok ? packageResult.data.length : null);
-          setSource("real");
-          if (!paymentResult.ok) setError(paymentResult.error);
-          else if (!packageResult.ok) setError(packageResult.error);
-        } else if (bookingResult.fallback && demoMode()) {
-          setBookings(demoBookings);
-          setPayments(demoPayments);
-          setSource("demo");
-        } else {
-          setBookings([]);
-          setSource("real");
-          setError(bookingResult.error);
-        }
+        setBookings(bookingResult.ok ? bookingResult.data : []);
+        setPayments(paymentResult.ok ? paymentResult.data : []);
+        setPackageCount(packageResult.ok ? packageResult.data.length : null);
+        // An empty server response is not an error - only a failed
+        // load (server unreachable or error response) shows a notice.
+        if (!bookingResult.ok) setError(bookingResult.error);
+        else if (!paymentResult.ok) setError(paymentResult.error);
+        else if (!packageResult.ok) setError(packageResult.error);
       }
     ).catch(() => {
       if (!active) return;
-      if (demoMode()) { setBookings(demoBookings); setPayments(demoPayments); setSource("demo"); }
-      else { setBookings([]); setSource("real"); setError("Could not load your dashboard. Please try again."); }
+      setBookings([]);
+      setError("Could not load your dashboard. Please check the server is running and try again.");
     });
     return () => { active = false; };
-  }, []);
+  }, [reloadKey]);
 
-  const demo = source === "demo";
-  const loading = source === "loading";
+  function retry() {
+    setError("");
+    setBookings(null);
+    setPayments([]);
+    setPackageCount(null);
+    setReloadKey((key) => key + 1);
+  }
+
+  const loading = bookings === null;
   const all = useMemo(() => bookings ?? [], [bookings]);
   const requests = all.filter((b) => b.status === "pending");
   const upcoming = all
@@ -71,7 +70,6 @@ export default function ManagerDashboardPage() {
   const revenue = payments.filter((pay) => pay.status === "paid").reduce((sum, pay) => sum + pay.amount, 0);
   const awaitingBookings = all.filter((b) => b.status === "completed" && b.paymentStatus !== "paid");
   const awaiting = awaitingBookings.reduce((sum, b) => sum + b.totalAmount, 0);
-  const value = (real: string, demoValue: string) => (loading ? "..." : demo ? demoValue : real);
 
   async function decide(id: string, status: BookingStatus) {
     const result = await updateBookingStatusResult(id, status);
@@ -81,25 +79,34 @@ export default function ManagerDashboardPage() {
     }
     setBookings((list) => (list ?? []).map((b) => b.id === id ? { ...b, status } : b));
     toast({
-      title: result.demo ? "Demo mode preview" : status === "confirmed" ? "Booking accepted" : "Booking rejected",
-      description: result.demo
-        ? "The decision was applied locally only."
-        : status === "confirmed" ? "The customer can see the confirmed status. No payment is due yet." : "The customer can see the rejected status.",
+      title: status === "confirmed" ? "Booking accepted" : "Booking rejected",
+      description: status === "confirmed" ? "The customer can see the confirmed status. No payment is due yet." : "The customer can see the rejected status.",
       variant: "success",
     });
   }
 
   return (
     <div className="space-y-6">
-      {error && <DataNotice message={error} />}
+      {error && (
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1"><DataNotice message={error} /></div>
+          <Button variant="outline" onClick={retry}>Retry</Button>
+        </div>
+      )}
       <div className="flex justify-end"><Link href="/dashboard/manager/packages"><Button variant="saffron"><Plus className="h-4 w-4" /> Create New Package</Button></Link></div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-        <StatCard label="Total Packages" value={value(String(packageCount ?? 0), "18")} hint={demo ? "3 new this month" : "Packages you manage"} icon={<Package className="h-6 w-6" />} />
-        <StatCard label="Booking Requests" value={value(String(requests.length), "42")} hint={demo ? "8 this week" : "Waiting for your decision"} icon={<CalendarClock className="h-6 w-6" />} />
-        <StatCard label="Confirmed Bookings" value={value(String(all.filter((b) => ["confirmed", "preparation", "in-progress"].includes(b.status)).length), "16")} hint="Upcoming events" icon={<CalendarCheck2 className="h-6 w-6" />} />
-        <StatCard label="Completed Events" value={value(String(all.filter((b) => b.status === "completed").length), "25")} hint={demo ? "Great track record!" : "Events marked completed"} icon={<CheckCircle2 className="h-6 w-6" />} />
-        <StatCard label="Revenue Received" value={value(bdt(revenue), bdt(845000))} hint={demo ? "18% vs last month" : "Verified paid payments"} icon={<Wallet className="h-6 w-6" />} />
-        <StatCard label="Awaiting Payment" value={value(bdt(awaiting), bdt(65000))} hint={demo ? "From 4 bookings" : `From ${awaitingBookings.length} completed bookings`} icon={<Hourglass className="h-6 w-6" />} />
+        {loading ? (
+          Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-3xl" />)
+        ) : (
+          <>
+            <StatCard label="Total Packages" value={packageCount === null ? "-" : String(packageCount)} hint="Packages you manage" icon={<Package className="h-6 w-6" />} />
+            <StatCard label="Booking Requests" value={String(requests.length)} hint="Waiting for your decision" icon={<CalendarClock className="h-6 w-6" />} />
+            <StatCard label="Confirmed Bookings" value={String(all.filter((b) => ["confirmed", "preparation", "in-progress"].includes(b.status)).length)} hint="Upcoming events" icon={<CalendarCheck2 className="h-6 w-6" />} />
+            <StatCard label="Completed Events" value={String(all.filter((b) => b.status === "completed").length)} hint="Events marked completed" icon={<CheckCircle2 className="h-6 w-6" />} />
+            <StatCard label="Revenue Received" value={bdt(revenue)} hint="Verified paid payments" icon={<Wallet className="h-6 w-6" />} />
+            <StatCard label="Awaiting Payment" value={bdt(awaiting)} hint={`From ${awaitingBookings.length} completed bookings`} icon={<Hourglass className="h-6 w-6" />} />
+          </>
+        )}
       </div>
       <div className="grid items-start gap-6 xl:grid-cols-[1.9fr_1fr]">
         <Card className="overflow-hidden">
@@ -124,14 +131,15 @@ export default function ManagerDashboardPage() {
                   </div></td>
                 </tr>
               ))}
-              {requests.length === 0 && <tr><td colSpan={6} className="px-5 py-12 text-center text-muted-warm">{loading ? "Loading booking requests..." : "No new booking requests. You are all caught up."}</td></tr>}
+              {loading && <tr><td colSpan={6} className="px-5 py-6"><div className="space-y-3"><Skeleton className="h-10 w-full rounded-2xl" /><Skeleton className="h-10 w-full rounded-2xl" /><Skeleton className="h-10 w-2/3 rounded-2xl" /></div></td></tr>}
+              {!loading && requests.length === 0 && <tr><td colSpan={6} className="px-5 py-12 text-center text-muted-warm">{error ? "Booking requests could not be loaded - please retry above." : "No new booking requests yet. You are all caught up."}</td></tr>}
             </tbody></table></div>
         </Card>
         <div className="space-y-6">
           <Card className="p-6">
             <h2 className="font-heading text-2xl font-semibold">Monthly Revenue</h2><p className="text-sm text-muted-warm">Last 6 months</p>
-            <div className="mt-3"><MonthlyBarChart metric="revenue" data={demo ? monthlyBookings : monthlyRevenueFromPayments(payments)} /></div>
-            <p className="mt-2 flex items-center gap-2 text-xs text-muted-warm"><span className="h-2.5 w-2.5 rounded-full bg-saffron" /> Total: {demo ? bdt(845000) : bdt(revenue)}</p>
+            <div className="mt-3">{loading ? <Skeleton className="h-56 w-full rounded-2xl" /> : <MonthlyBarChart metric="revenue" data={monthlyRevenueFromPayments(payments)} />}</div>
+            {loading ? <Skeleton className="mt-3 h-4 w-32" /> : <p className="mt-2 flex items-center gap-2 text-xs text-muted-warm"><span className="h-2.5 w-2.5 rounded-full bg-saffron" /> Total: {bdt(revenue)}</p>}
           </Card>
           <Card className="p-6">
             <div className="flex items-center justify-between"><h2 className="font-heading text-2xl font-semibold">Upcoming Events</h2><ViewAllLink href="/dashboard/manager/events" /></div>
@@ -148,7 +156,8 @@ export default function ManagerDashboardPage() {
                   <Badge className={cn("bg-[#FBEED3] text-burgundy")}>{b.eventType}</Badge>
                 </li>;
               })}
-              {upcoming.length === 0 && <li className="text-sm leading-6 text-muted-warm">{loading ? "Loading upcoming events..." : "No upcoming events yet. Confirmed bookings will appear here."}</li>}
+              {loading && <li className="space-y-3"><Skeleton className="h-14 w-full rounded-2xl" /><Skeleton className="h-14 w-4/5 rounded-2xl" /></li>}
+              {!loading && upcoming.length === 0 && <li className="text-sm leading-6 text-muted-warm">{error ? "Upcoming events could not be loaded - please retry above." : "No upcoming events yet. Confirmed bookings will appear here."}</li>}
             </ul>
           </Card>
         </div>

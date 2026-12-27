@@ -1,14 +1,12 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { demoMode } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 
 /**
  * Pay Now - starts Stripe Checkout through this app's own route
  * (POST /api/payment/checkout). The amount is decided on the server
- * from the backend booking, never here. Demo mode keeps the design
- * preview and says clearly that real payment needs live mode.
+ * from the backend booking, never here.
  */
 export function PayNowButton({
   bookingId,
@@ -24,15 +22,6 @@ export function PayNowButton({
 
   async function handlePay() {
     if (loading) return;
-    if (demoMode()) {
-      toast({
-        title: "Demo mode preview",
-        description:
-          "Stripe payment needs live mode: set NEXT_PUBLIC_DEMO_MODE=false, fill the Stripe and MongoDB env vars, and run the Express backend.",
-        variant: "error",
-      });
-      return;
-    }
     setLoading(true);
     try {
       const res = await fetch("/api/payment/checkout", {

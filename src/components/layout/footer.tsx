@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { sendContactMessage } from "@/lib/actions/contact";
 import { ClocheLogo } from "@/components/layout/cloche-logo";
-import { FacebookIcon, InstagramIcon, LinkedinIcon } from "@/components/ui/social-icons";
+import { FacebookIcon, InstagramIcon, LinkedinIcon, XSocialIcon } from "@/components/ui/social-icons";
 export function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
@@ -19,9 +19,8 @@ export function Footer() {
       message: "Please subscribe this email to CaterPro updates.",
     });
     setSubscribing(false);
-    if (result.ok && !result.demo) { setSubscribed(true); setSubscribeNote(""); }
-    else if (result.ok && result.demo) setSubscribeNote("Demo mode preview - nothing was sent. Run the server to save subscriptions.");
-    else setSubscribeNote(result.ok ? "" : result.error);
+    if (result.ok) { setSubscribed(true); setSubscribeNote(""); }
+    else setSubscribeNote(result.error);
   }
   return (
     <footer className="bg-maroon-dark text-ivory">
@@ -30,7 +29,7 @@ export function Footer() {
           <ClocheLogo light />
           <p className="mt-4 max-w-xs text-sm leading-6 text-ivory/75">Premium catering, made simple across Bangladesh. Verified partners, transparent pricing, pay after service.</p>
           <div className="mt-5 flex gap-3">
-            {[{ icon: FacebookIcon, label: "Facebook" }, { icon: InstagramIcon, label: "Instagram" }, { icon: LinkedinIcon, label: "LinkedIn" }].map(({ icon: Icon, label }) => (
+            {[{ icon: FacebookIcon, label: "Facebook" }, { icon: InstagramIcon, label: "Instagram" }, { icon: LinkedinIcon, label: "LinkedIn" }, { icon: XSocialIcon, label: "X" }].map(({ icon: Icon, label }) => (
               <span key={label} role="img" aria-label={label} className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/25"><Icon className="h-4 w-4" /></span>
             ))}
             <span role="img" aria-label="X" className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/25">

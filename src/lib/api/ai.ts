@@ -1,15 +1,16 @@
 "use server";
+import { getApiBaseUrl } from "@/lib/core/api-url";
 import { publicFetch } from "@/lib/core/helpers";
 import { normalizePackage } from "@/lib/api/normalize";
 import type { AssistantMessage } from "@/lib/types/ai";
 import type { CateringPackage } from "@/lib/types/packages";
 
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+const BASE_URL = getApiBaseUrl();
 
 // ai related apis
 
 /** POST /ai/chat - Gemini assistant on real packages. Returns null when
- * the server cannot answer, so the chat falls back to the local answer. */
+ * the server cannot answer; the chat then shows a server error message. */
 export const askAssistant = async (message: string): Promise<AssistantMessage | null> => {
   const result = await publicFetch<Record<string, unknown>>(`${BASE_URL}/ai/chat`, {
     method: "POST",

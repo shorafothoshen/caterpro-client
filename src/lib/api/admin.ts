@@ -1,9 +1,10 @@
 "use server";
+import { getApiBaseUrl } from "@/lib/core/api-url";
 import { authedLoad } from "@/lib/core/helpers";
 import { normalizeAdminStats, normalizeAdminUser } from "@/lib/api/normalize";
 import type { AdminUser } from "@/lib/types/users";
 
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+const BASE_URL = getApiBaseUrl();
 
 // admin related apis
 

@@ -4,13 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, CalendarDays, MapPin, Users } from "lucide-react";
 import { loadManagerBookings } from "@/lib/api/bookings";
 import { updateBookingStatusResult } from "@/lib/actions/bookings";
-import { demoBookings } from "@/lib/demo-data";
-import { cn, demoMode } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { bdt } from "@/lib/formatters";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DataNotice } from "@/components/ui/data-notice";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { StatusStepper } from "@/components/dashboard/status-stepper";
 import { fmtDate } from "@/lib/formatters";
@@ -41,46 +41,44 @@ const EVENT_STATUSES: BookingStatus[] = [
 
 export default function ManagerEventsPage() {
   const { toast } = useToast();
-  // null = still loading. A real empty list stays empty; demo events are
-  // used only when the API did not answer and demo mode is on. Advancing a
-  // real event goes to the server; demo advances stay local.
+  // null = still loading (skeleton). An empty server list stays empty
+  // and shows an empty state, never an error. Advancing an event goes
+  // to the server.
   const [events, setEvents] = useState<Booking[] | null>(null);
   const [error, setError] = useState("");
-  const [source, setSource] = useState<"real" | "demo">("demo");
+  const [reloadKey, setReloadKey] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
 
   useEffect(() => {
     let active = true;
-    const demoFallback = () => {
-      if (!active) return;
-      setSource("demo");
-      setEvents(
-        demoMode()
-          ? demoBookings.filter((b) => EVENT_STATUSES.includes(b.status))
-          : [],
-      );
-    };
     loadManagerBookings()
       .then((result) => {
         if (!active) return;
         if (result.ok) {
-          setSource("real");
           setEvents(
             result.data.filter((b) => EVENT_STATUSES.includes(b.status)),
           );
-        } else if (result.fallback && demoMode()) demoFallback();
-        else {
-          setSource("real");
+        } else {
           setEvents([]);
           setError(result.error);
         }
       })
-      .catch(demoFallback);
+      .catch(() => {
+        if (!active) return;
+        setEvents([]);
+        setError("Could not load your events. Please check the server is running and try again.");
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
+
+  function retry() {
+    setError("");
+    setEvents(null);
+    setReloadKey((key) => key + 1);
+  }
 
   const filtered = useMemo(
     () =>
@@ -99,37 +97,33 @@ export default function ManagerEventsPage() {
         b.id === booking.id ? { ...b, status: next.status } : b,
       ),
     );
-    if (source === "real") {
-      setBusyId(booking.id);
-      const result = await updateBookingStatusResult(booking.id, next.status);
-      setBusyId(null);
-      if (!result.ok) {
-        setEvents(previous);
-        toast({
-          title: "Could not update event",
-          description: result.error,
-          variant: "error",
-        });
-        return;
-      }
-      if (result.data)
-        setEvents((list) =>
-          (list ?? []).map((b) =>
-            b.id === booking.id ? (result.data as Booking) : b,
-          ),
-        );
+    setBusyId(booking.id);
+    const result = await updateBookingStatusResult(booking.id, next.status);
+    setBusyId(null);
+    if (!result.ok) {
+      setEvents(previous);
+      toast({
+        title: "Could not update event",
+        description: result.error,
+        variant: "error",
+      });
+      return;
     }
+    if (result.data)
+      setEvents((list) =>
+        (list ?? []).map((b) =>
+          b.id === booking.id ? (result.data as Booking) : b,
+        ),
+      );
     toast({
       title:
         next.status === "completed"
           ? "Event completed"
           : "Event status updated",
       description:
-        source === "demo"
-          ? "Demo mode preview: the status change was applied locally only."
-          : next.status === "completed"
-            ? "The customer can now pay the full amount from their dashboard."
-            : `${booking.packageName} is now ${next.label.replace("Start ", "").toLowerCase()}.`,
+        next.status === "completed"
+          ? "The customer can now pay the full amount from their dashboard."
+          : `${booking.packageName} is now ${next.label.replace("Start ", "").toLowerCase()}.`,
       variant: "success",
     });
   }
@@ -152,20 +146,39 @@ export default function ManagerEventsPage() {
           </button>
         ))}
       </div>
-      {error && (
-        <div className="mt-5">
-          <DataNotice message={error} />
+      {error && events !== null && events.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <DataNotice message={error} />
+          </div>
+          <Button variant="outline" onClick={retry}>
+            Retry
+          </Button>
         </div>
       )}
       {events === null ? (
-        <p className="py-12 text-center text-sm text-muted-warm">
-          Loading events...
-        </p>
+        <div className="mt-5 grid gap-5 xl:grid-cols-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-64 rounded-3xl" />
+          ))}
+        </div>
+      ) : error && events.length === 0 ? (
+        <div className="mt-5">
+          <EmptyState
+            title="Could not load your events"
+            message={`${error} Your events are safe - please try again in a moment.`}
+            action={<Button onClick={retry}>Retry</Button>}
+          />
+        </div>
       ) : filtered.length === 0 ? (
         <div className="mt-5">
           <EmptyState
-            title="No events here"
-            message="Confirmed events will appear here with their preparation progress."
+            title={filter === "all" ? "No events yet" : "No events in this stage"}
+            message={
+              filter === "all"
+                ? "Confirmed events will appear here with their preparation progress."
+                : "Events you move to this stage will appear here."
+            }
           />
         </div>
       ) : (

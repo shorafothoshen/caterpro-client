@@ -2,13 +2,11 @@
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
 import { Eye, EyeOff, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
-import { demoPackages, IMAGES } from "@/lib/demo-data";
 import { createPackage, deletePackage, updatePackage } from "@/lib/actions/packages";
 import { loadCategoryNames } from "@/lib/api/categories";
 import { loadManagerPackages } from "@/lib/api/packages";
-import { demoMode } from "@/lib/utils";
 import { DataNotice } from "@/components/ui/data-notice";
-import { CATEGORIES } from "@/lib/constants";
+import { IMAGES } from "@/lib/constants";
 import { bdt } from "@/lib/formatters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +18,7 @@ import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { useToast } from "@/components/ui/use-toast";
 import type { CateringPackage, FoodCategory, MenuItem } from "@/lib/types/packages";
@@ -39,10 +38,10 @@ type Draft = {
   minGuests: number;
   menuItems: MenuItem[];
 };
-const emptyDraft = (): Draft => ({
+const emptyDraft = (category = ""): Draft => ({
   name: "",
   description: "",
-  category: "Wedding",
+  category,
   image: "",
   pricePerPerson: 500,
   minGuests: 50,
@@ -51,17 +50,33 @@ const emptyDraft = (): Draft => ({
 
 export default function ManagerPackagesPage() {
   const { toast } = useToast();
+  // null = still loading (skeleton). An empty server list stays empty
+  // and shows an empty state, never an error.
   const [packages, setPackages] = useState<CateringPackage[] | null>(null);
-  const [source, setSource] = useState<"loading" | "real" | "demo">("loading");
   const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [saving, setSaving] = useState(false);
-  // Category options from GET /categories (built-in list as fallback).
-  const [categoryNames, setCategoryNames] = useState<string[]>([...CATEGORIES]);
+  // Category options from GET /categories on the server only - empty
+  // when the server has no categories yet.
+  const [categoryNames, setCategoryNames] = useState<string[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
   useEffect(() => {
-    loadCategoryNames(CATEGORIES)
-      .then(setCategoryNames)
-      .catch(() => {});
-  }, []);
+    let active = true;
+    loadCategoryNames()
+      .then((names) => {
+        if (!active) return;
+        setCategoryNames(names);
+      })
+      .catch(() => {
+        if (active) setCategoryNames([]);
+      })
+      .finally(() => {
+        if (active) setCategoriesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
 
   useEffect(() => {
     let active = true;
@@ -70,39 +85,27 @@ export default function ManagerPackagesPage() {
         if (!active) return;
         if (result.ok) {
           setPackages(result.data);
-          setSource("real");
-        } else if (result.fallback && demoMode()) {
-          setPackages(
-            demoPackages.filter(
-              (pkg) => pkg.businessName === "Dhaka Royal Catering",
-            ),
-          );
-          setSource("demo");
         } else {
           setPackages([]);
-          setSource("real");
           setError(result.error);
         }
       })
       .catch(() => {
         if (!active) return;
-        if (demoMode()) {
-          setPackages(
-            demoPackages.filter(
-              (pkg) => pkg.businessName === "Dhaka Royal Catering",
-            ),
-          );
-          setSource("demo");
-        } else {
-          setPackages([]);
-          setSource("real");
-          setError("Could not load your packages. Please try again.");
-        }
+        setPackages([]);
+        setError("Could not load your packages. Please check the server is running and try again.");
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
+
+  function retry() {
+    setError("");
+    setPackages(null);
+    setCategoriesLoading(true);
+    setReloadKey((key) => key + 1);
+  }
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<CateringPackage | null>(null);
   const [creating, setCreating] = useState(false);
@@ -113,7 +116,7 @@ export default function ManagerPackagesPage() {
   );
 
   function openCreate() {
-    setDraft(emptyDraft());
+    setDraft(emptyDraft(categoryNames[0] ?? ""));
     setCreating(true);
   }
   function openEdit(p: CateringPackage) {
@@ -131,6 +134,15 @@ export default function ManagerPackagesPage() {
   async function save(e: FormEvent) {
     e.preventDefault();
     if (saving) return;
+    if (!draft.category) {
+      toast({
+        title: "Category needed",
+        description:
+          "Please choose a category. If none are listed, an admin needs to add categories on the server first.",
+        variant: "error",
+      });
+      return;
+    }
     const menuItems = draft.menuItems.filter((m) => m.name.trim());
     if (!menuItems.length) {
       toast({
@@ -175,49 +187,6 @@ export default function ManagerPackagesPage() {
       });
       return;
     }
-    if (result.demo) {
-      if (editing) {
-        setPackages((list) =>
-          (list ?? []).map((pkg) =>
-            pkg.id === editing.id
-              ? {
-                  ...pkg,
-                  ...draft,
-                  menuItems,
-                  image,
-                  images: [image, ...pkg.images.slice(1)],
-                }
-              : pkg,
-          ),
-        );
-        setEditing(null);
-      } else {
-        const created: CateringPackage = {
-          id: `pkg-${Date.now()}`,
-          ...draft,
-          menuItems,
-          image,
-          images: [image],
-          managerName: "Rafiqul Islam",
-          businessName: "Dhaka Royal Catering",
-          location: "Dhanmondi, Dhaka",
-          rating: 5,
-          totalReviews: 0,
-          totalBookings: 0,
-          isAvailable: true,
-          isVisible: true,
-        };
-        setPackages((list) => [created, ...(list ?? [])]);
-        setCreating(false);
-      }
-      toast({
-        title: "Demo mode preview",
-        description:
-          "The change was applied locally only. Nothing was sent to a server.",
-        variant: "success",
-      });
-      return;
-    }
     if (result.data) {
       const saved = result.data;
       setPackages((list) =>
@@ -255,14 +224,8 @@ export default function ManagerPackagesPage() {
       ),
     );
     toast({
-      title: result.demo
-        ? "Demo mode preview"
-        : pkg.isAvailable
-          ? "Package unavailable"
-          : "Package available",
-      description: result.demo
-        ? "The change was applied locally only."
-        : `${pkg.name} is now ${pkg.isAvailable ? "unavailable" : "available"} for booking.`,
+      title: pkg.isAvailable ? "Package unavailable" : "Package available",
+      description: `${pkg.name} is now ${pkg.isAvailable ? "unavailable" : "available"} for booking.`,
       variant: "success",
     });
   }
@@ -282,10 +245,8 @@ export default function ManagerPackagesPage() {
     }
     setPackages((l) => (l ?? []).filter((pkg) => pkg.id !== target.id));
     toast({
-      title: result.demo ? "Demo mode preview" : "Package deleted",
-      description: result.demo
-        ? "The package was removed locally only."
-        : "The package has been removed from your list.",
+      title: "Package deleted",
+      description: "The package has been removed from your list.",
       variant: "success",
     });
   }
@@ -296,6 +257,13 @@ export default function ManagerPackagesPage() {
         idx === i ? { ...m, ...patch } : m,
       ),
     }));
+
+  const categoryOptions = [
+    ...categoryNames,
+    ...(draft.category && !categoryNames.includes(draft.category)
+      ? [draft.category]
+      : []),
+  ];
 
   const form = (
     <form onSubmit={save} className="space-y-4">
@@ -313,17 +281,23 @@ export default function ManagerPackagesPage() {
           <Label>Category</Label>
           <Select
             value={draft.category}
+            disabled={categoriesLoading || categoryOptions.length === 0}
             onChange={(e) => setDraft({ ...draft, category: e.target.value })}
           >
-            {[
-              ...categoryNames,
-              ...(categoryNames.includes(draft.category)
-                ? []
-                : [draft.category]),
-            ].map((c) => (
-              <option key={c}>{c}</option>
-            ))}
+            {categoriesLoading ? (
+              <option value="">Loading categories...</option>
+            ) : categoryOptions.length === 0 ? (
+              <option value="">No categories available</option>
+            ) : (
+              categoryOptions.map((c) => <option key={c}>{c}</option>)
+            )}
           </Select>
+          {!categoriesLoading && categoryOptions.length === 0 && (
+            <p className="mt-1.5 text-xs leading-5 text-muted-warm">
+              No categories are available from the server yet. An admin
+              needs to add categories before a package can be created.
+            </p>
+          )}
         </div>
         <div>
           <Label>Price Per Person (BDT)</Label>
@@ -352,6 +326,8 @@ export default function ManagerPackagesPage() {
       </div>
       <ImageUpload
         label="Package Image"
+        title="Add a package photo"
+        helper="Guests will see this photo on the package card and details page. JPG or PNG, up to 10MB."
         name="caterpro-package"
         value={draft.image}
         onChange={(url) => setDraft({ ...draft, image: url })}
@@ -432,8 +408,9 @@ export default function ManagerPackagesPage() {
               </button>
               <div className="sm:col-span-4">
                 <ImageUpload
-                  compact
                   label=""
+                  title="Add a dish photo"
+                  helper="Shown beside this item in the package menu. JPG or PNG, up to 10MB."
                   name="caterpro-menu-item"
                   value={item.image ?? ""}
                   onChange={(url) => setItem(i, { image: url })}
@@ -466,19 +443,16 @@ export default function ManagerPackagesPage() {
           <Plus className="h-4 w-4" /> Create New Package
         </Button>
       </div>
-      {error && (
-        <div className="mt-5">
-          <DataNotice message={error} />
+      {error && packages !== null && packages.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <DataNotice message={error} />
+          </div>
+          <Button variant="outline" onClick={retry}>
+            Retry
+          </Button>
         </div>
       )}
-      {source === "real" &&
-        packages !== null &&
-        packages.length === 0 &&
-        !error && (
-          <div className="mt-5">
-            <DataNotice message="No packages belong to your manager account yet. The seeded demo packages use a placeholder managerId, so they do not appear here - create your first package below, or update the seeded package managerId in Atlas to your user id." />
-          </div>
-        )}
       <Card className="mt-5 overflow-hidden">
         <h2 className="px-5 pb-2 pt-5 font-heading text-2xl font-semibold">
           My Packages{" "}
@@ -586,25 +560,36 @@ export default function ManagerPackagesPage() {
             </tbody>
           </table>
         </div>
-        {filtered.length === 0 && (
-          <div className="p-5">
-            <EmptyState
-              title={
-                packages === null ? "Loading packages" : "No packages found"
-              }
-              message={
-                packages === null
-                  ? "Please wait while your packages load."
-                  : "Create your first catering package with its included menu items."
-              }
-              action={
-                packages === null ? undefined : (
-                  <Button onClick={openCreate}>Create New Package</Button>
-                )
-              }
-            />
+        {packages === null ? (
+          <div className="space-y-3 p-5">
+            <Skeleton className="h-14 w-full rounded-2xl" />
+            <Skeleton className="h-14 w-full rounded-2xl" />
+            <Skeleton className="h-14 w-2/3 rounded-2xl" />
           </div>
-        )}
+        ) : filtered.length === 0 ? (
+          <div className="p-5">
+            {error && packages.length === 0 ? (
+              <EmptyState
+                title="Could not load your packages"
+                message={`${error} Your packages are safe - please try again in a moment.`}
+                action={<Button onClick={retry}>Retry</Button>}
+              />
+            ) : search ? (
+              <EmptyState
+                title="No packages match your search"
+                message="Try a different search to see your other packages."
+              />
+            ) : (
+              <EmptyState
+                title="No packages yet"
+                message="Create your first catering package with its included menu items, and customers will be able to book it."
+                action={
+                  <Button onClick={openCreate}>Create New Package</Button>
+                }
+              />
+            )}
+          </div>
+        ) : null}
       </Card>
 
       <Modal

@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { authClient, signIn } from "@/lib/auth-client";
-import { IMAGES } from "@/lib/demo-data";
-import { dashboardPathForRole, demoMode } from "@/lib/utils";
+import { IMAGES } from "@/lib/constants";
+import { dashboardPathForRole } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
+import { GoogleIcon } from "@/components/ui/google-icon";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -51,7 +52,7 @@ export default function LoginPage() {
       toast({
         title: "Server not reachable",
         description:
-          "Check the auth env vars in .env.local (MONGODB_URI, BETTER_AUTH_SECRET), or preview the design in demo mode.",
+          "Could not reach the server. Please check your connection and try again in a moment.",
         variant: "error",
       });
     } finally {
@@ -81,7 +82,7 @@ export default function LoginPage() {
       toast({
         title: "Server not reachable",
         description:
-          "Google sign-in needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env.local.",
+          "Google sign-in needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env.",
         variant: "error",
       });
     }
@@ -195,19 +196,9 @@ export default function LoginPage() {
           disabled={loading || googleLoading}
           className="w-full py-3"
         >
-          <span className="font-heading text-lg font-bold">
-            <span className="text-[#4285F4]">G</span>
-          </span>{" "}
+          <GoogleIcon className="h-5 w-5" />
           {googleLoading ? "Redirecting to Google..." : "Continue with Google"}
         </Button>
-        {demoMode() && (
-          <Link
-            href="/dashboard/customer"
-            className="mt-4 block text-center text-sm font-semibold text-burgundy hover:underline"
-          >
-            Preview dashboard in demo mode
-          </Link>
-        )}
         <p className="mt-6 text-center text-sm text-muted-warm">
           New to CaterPro?{" "}
           <Link

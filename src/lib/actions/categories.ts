@@ -1,9 +1,10 @@
 "use server";
+import { getApiBaseUrl } from "@/lib/core/api-url";
 import { authedMutation } from "@/lib/core/helpers";
 import { normalizeCategory } from "@/lib/api/normalize";
 import type { Category, CategoryPayload } from "@/lib/types/packages";
 
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+const BASE_URL = getApiBaseUrl();
 
 // categories related actions
 

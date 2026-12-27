@@ -1,26 +1,19 @@
 "use client";
 import { motion } from "framer-motion";
-import { cn, demoMode } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { fadeUp } from "@/components/home/fade-up";
 import type { HomeStats } from "@/lib/types/home";
-
-const STATS = [
-  { value: "2,500+", label: "Happy hosts served" },
-  { value: "500+", label: "Events every month" },
-  { value: "5", label: "Catering categories" },
-  { value: "4.9/5", label: "Average host rating" },
-];
 
 export function StatsBand({ homeStats }: { homeStats: HomeStats | null }) {
   return (
       <section className="border-b border-border-warm" aria-label="CaterPro in numbers">
         <div className="mx-auto grid max-w-7xl grid-cols-2 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
-          {(demoMode() ? STATS : [
+          {[
             { value: homeStats ? homeStats.totalCustomers.toLocaleString() : "-", label: "Registered hosts" },
             { value: homeStats ? homeStats.completedEvents.toLocaleString() : "-", label: "Completed events" },
             { value: homeStats ? String(homeStats.totalCategories) : "-", label: "Catering categories" },
             { value: homeStats?.averageRating ? `${homeStats.averageRating.toFixed(1)}/5` : "-", label: "Average package rating" },
-          ]).map((stat, i) => (
+          ].map((stat, i) => (
             <motion.div
               key={stat.label}
               {...fadeUp}

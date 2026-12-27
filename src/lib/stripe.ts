@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { getAuth } from "@/lib/auth";
+import { getApiBaseUrl } from "@/lib/core/api-url";
 
 /**
  * Server-only Stripe instance and helpers for the payment routes.
@@ -8,14 +9,14 @@ import { getAuth } from "@/lib/auth";
  */
 
 export function backendBase(): string {
-  return (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+  return getApiBaseUrl();
 }
 
 export function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) {
     throw new Error(
-      "STRIPE_SECRET_KEY is not set. Copy .env.example to .env.local and add your Stripe test secret key."
+      "STRIPE_SECRET_KEY is not set. Copy .env.example to .env and add your Stripe test secret key."
     );
   }
   return new Stripe(key);

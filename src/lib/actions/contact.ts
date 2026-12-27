@@ -1,10 +1,10 @@
 "use server";
+import { getApiBaseUrl } from "@/lib/core/api-url";
 import { NETWORK_ERROR, publicFetch } from "@/lib/core/helpers";
 import type { MutationResult } from "@/lib/types/api";
 import type { ContactPayload } from "@/lib/types/home";
-import { demoMode } from "@/lib/utils";
 
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+const BASE_URL = getApiBaseUrl();
 
 // contact related actions
 
@@ -16,8 +16,7 @@ export const sendContactMessage = async (
     method: "POST",
     body: JSON.stringify(payload),
   });
-  if (result.kind === "ok") return { ok: true, demo: false, data: result.data };
-  if (result.kind === "http-error") return { ok: false, demo: false, error: result.message };
-  if (demoMode()) return { ok: true, demo: true, data: null };
-  return { ok: false, demo: false, error: NETWORK_ERROR };
+  if (result.kind === "ok") return { ok: true, data: result.data };
+  if (result.kind === "http-error") return { ok: false, error: result.message };
+  return { ok: false, error: NETWORK_ERROR };
 };

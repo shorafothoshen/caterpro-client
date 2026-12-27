@@ -12,12 +12,12 @@ import {
   User,
 } from "lucide-react";
 import { signIn, signUp } from "@/lib/auth-client";
-import { demoMode } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import { ImageUpload } from "@/components/ui/image-upload";
+import { GoogleIcon } from "@/components/ui/google-icon";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -82,7 +82,7 @@ export default function RegisterPage() {
       toast({
         title: "Server not reachable",
         description:
-          "Check the auth env vars in .env.local (MONGODB_URI, BETTER_AUTH_SECRET), or preview the design in demo mode.",
+          "Could not reach the server. Please check your connection and try again in a moment.",
         variant: "error",
       });
     } finally {
@@ -158,25 +158,30 @@ export default function RegisterPage() {
             className="pl-10"
           />,
         )}
-        {field(
-          "Phone Number",
-          <Phone className="h-4 w-4" />,
-          <Input
-            value={form.phone}
-            onChange={set("phone")}
-            placeholder="+880 1XXXXXXXXX"
-            className="pl-10"
-          />,
-        )}
-        <div className="sm:col-span-2">
-          <ImageUpload
-            label="Profile Photo (optional)"
-            name="caterpro-register"
-            value={form.image}
-            onChange={(url) => setForm((f) => ({ ...f, image: url }))}
-            compact
-          />
+        <div>
+          {field(
+            "Phone Number",
+            <Phone className="h-4 w-4" />,
+            <Input
+              value={form.phone}
+              onChange={set("phone")}
+              placeholder="+880 1XXXXXXXXX"
+              className="pl-10"
+            />,
+          )}
+          <p className="mt-1.5 text-[11px] leading-relaxed text-muted-warm">
+            Used only for booking updates and event coordination.
+          </p>
         </div>
+        <ImageUpload
+          compact
+          label="Profile Photo (optional)"
+          title="Add your profile photo"
+          helper="Shown on your account and bookings. JPG or PNG, up to 10MB."
+          name="caterpro-register"
+          value={form.image}
+          onChange={(url) => setForm((f) => ({ ...f, image: url }))}
+        />
         <div>
           <Label>Password</Label>
           <div className="relative">
@@ -253,17 +258,9 @@ export default function RegisterPage() {
         <span className="h-px flex-1 bg-border-warm" />
       </div>
       <Button variant="outline" onClick={handleGoogle} className="w-full py-3">
-        <span className="font-heading text-lg font-bold text-[#4285F4]">G</span>{" "}
+        <GoogleIcon className="h-5 w-5" />
         Continue with Google
       </Button>
-      {demoMode() && (
-        <Link
-          href="/dashboard/customer"
-          className="mt-4 block text-center text-sm font-semibold text-burgundy hover:underline"
-        >
-          Preview dashboard in demo mode
-        </Link>
-      )}
       <p className="mt-6 text-center text-sm text-muted-warm">
         Already have an account?{" "}
         <Link

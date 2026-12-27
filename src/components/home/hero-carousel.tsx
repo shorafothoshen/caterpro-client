@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, BadgeCheck, ShieldCheck, Star, Tags } from "lucide-react";
-import { IMAGES } from "@/lib/demo-data";
+import { IMAGES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import type { HomeStats } from "@/lib/types/home";

@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Bell, CalendarCheck2, CalendarClock, Compass, CreditCard, LayoutDashboard, LogOut, Menu, Package, Search, Sparkles, Tags, UserRound, Users, UtensilsCrossed, Wallet, type LucideIcon } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
 import { loadManagerBookings } from "@/lib/api/bookings";
-import { cn, dashboardPathForRole, demoMode } from "@/lib/utils";
+import { cn, dashboardPathForRole } from "@/lib/utils";
 import { ClocheLogo } from "@/components/layout/cloche-logo";
 import { Button } from "@/components/ui/button";
 
@@ -21,7 +21,7 @@ const MENUS: Record<Role, { href: string; label: string; icon: LucideIcon; badge
   manager: [
     { href: "/dashboard/manager", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/manager/packages", label: "My Packages", icon: Package },
-    { href: "/dashboard/manager/bookings", label: "Booking Requests", icon: CalendarClock, badge: 3 },
+    { href: "/dashboard/manager/bookings", label: "Booking Requests", icon: CalendarClock, },
     { href: "/dashboard/manager/events", label: "Confirmed Events", icon: CalendarCheck2 },
     { href: "/dashboard/manager/payments", label: "Payments", icon: Wallet },
     { href: "/dashboard/manager/profile", label: "Profile", icon: UserRound },
@@ -37,7 +37,7 @@ const MENUS: Record<Role, { href: string; label: string; icon: LucideIcon; badge
   ],
 };
 const TITLES: Record<string, string> = {
-  "/dashboard/customer": "Welcome back, Shorafot", "/dashboard/customer/packages": "Explore Packages",
+  "/dashboard/customer": "Welcome back", "/dashboard/customer/packages": "Explore Packages",
   "/dashboard/customer/bookings": "My Bookings", "/dashboard/customer/profile": "My Profile",
   "/dashboard/manager": "Manager Dashboard", "/dashboard/manager/packages": "My Packages",
   "/dashboard/manager/bookings": "Booking Requests", "/dashboard/manager/events": "Confirmed Events",
@@ -75,21 +75,20 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     : pathname === "/dashboard/customer" && firstName
       ? `Welcome back, ${firstName}`
       : TITLES[pathname] ?? "Dashboard";
-  const displayName = session?.user?.name ?? (role === "manager" ? "Dhaka Royal Catering" : role === "admin" ? "Admin" : "Shorafot Hossain");
-  const displayEmail = session?.user?.email ?? (role === "manager" ? "Manager Account" : role === "admin" ? "admin@caterpro.com" : "shorafot@gmail.com");
+  const displayName = session?.user?.name ?? "";
+  const displayEmail = session?.user?.email ?? "";
 
   useEffect(() => {
-    if (!demoMode() && !isPending && !session?.user) router.replace("/login");
+    if (!isPending && !session?.user) router.replace("/login");
   }, [isPending, session, router]);
 
-  // Role guard (real mode only, so demo browsing of every dashboard
-  // keeps working): a signed-in account that opens another role's
+  // Role guard: a signed-in account that opens another role's
   // dashboard section is sent to its own dashboard. This also covers
   // the Google callback, which lands on /dashboard/customer before the
   // role is known.
   const sessionRole = (session?.user as { role?: unknown } | undefined)?.role;
   useEffect(() => {
-    if (demoMode() || isPending || !session?.user) return;
+    if (isPending || !session?.user) return;
     const ownRole = sessionRole === "admin" || sessionRole === "manager" ? sessionRole : "customer";
     if (ownRole !== role) router.replace(dashboardPathForRole(ownRole));
   }, [isPending, session, sessionRole, role, router]);
@@ -97,10 +96,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const searchParams = useSearchParams();
   const search = searchParams.toString() ? `?${searchParams.toString()}` : "";
 
-  if (!demoMode() && isPending) {
+  if (isPending) {
     return <div className="flex min-h-screen items-center justify-center bg-ivory"><p className="font-heading text-2xl text-burgundy">Loading your dashboard...</p></div>;
   }
-  if (!demoMode() && !session?.user) return null;
+  if (!session?.user) return null;
 
   const sidebar = (
     <div className="flex h-full flex-col bg-burgundy text-ivory">
@@ -121,7 +120,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               <item.icon className="h-5 w-5 shrink-0" /> <span className="flex-1">{item.label}</span>
               {(() => {
                 const badge = item.label === "Booking Requests"
-                  ? (session?.user ? pendingCount : demoMode() ? item.badge : null)
+                  ? pendingCount
                   : item.badge;
                 return badge ? <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-saffron px-1.5 text-xs font-bold text-maroon-dark">{badge}</span> : null;
               })()}
@@ -172,11 +171,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             </button>
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-burgundy font-heading text-lg font-semibold text-ivory">{displayName.charAt(0)}</span>
           </div>
-          {demoMode() && !session?.user && (
-            <p className="border-t border-border-warm bg-[#FBEED3] px-4 py-1.5 text-center text-xs font-medium text-burgundy sm:px-6">
-              Demo mode preview - set NEXT_PUBLIC_DEMO_MODE=false before production/submission.
-            </p>
-          )}
         </header>
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       </div>

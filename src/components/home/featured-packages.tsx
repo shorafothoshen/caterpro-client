@@ -26,7 +26,7 @@ export function FeaturedPackages({ featured }: { featured: CateringPackage[] | n
               <PackageSkeletonGrid count={3} />
             ) : featured.length === 0 ? (
               <p className="rounded-3xl border border-dashed border-border-warm bg-white px-6 py-14 text-center text-muted-warm">
-                No featured packages available right now. Please check back soon.
+                No featured packages yet. Packages added by our catering partners will appear here.
               </p>
             ) : (
               <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

@@ -9,18 +9,11 @@ import {
   UtensilsCrossed,
   Wallet,
 } from "lucide-react";
-import {
-  bookingStatusDistribution,
-  demoPackages,
-  demoPayments,
-  IMAGES,
-  monthlyBookings,
-} from "@/lib/demo-data";
+import { IMAGES } from "@/lib/constants";
 import { loadAdminPackages } from "@/lib/api/packages";
 import { loadAdminStats } from "@/lib/api/admin";
 import { loadAdminTransactions } from "@/lib/api/payments";
 import { monthlyRevenueFromStats, statusSlicesFromStats } from "@/lib/formatters";
-import { demoMode } from "@/lib/utils";
 import { bdt } from "@/lib/formatters";
 import { Card } from "@/components/ui/card";
 import { DataNotice } from "@/components/ui/data-notice";
@@ -45,7 +38,7 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [transactions, setTransactions] = useState<Payment[]>([]);
   const [packages, setPackages] = useState<CateringPackage[]>([]);
-  const [source, setSource] = useState<"loading" | "real" | "demo">("loading");
+  const [source, setSource] = useState<"loading" | "real">("loading");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -63,8 +56,6 @@ export default function AdminDashboardPage() {
           setPackages(pkgResult.ok ? pkgResult.data : []);
           setSource("real");
           if (!txResult.ok) setError(txResult.error);
-        } else if (statsResult.fallback && demoMode()) {
-          setSource("demo");
         } else {
           setSource("real");
           setError(statsResult.error);
@@ -72,36 +63,19 @@ export default function AdminDashboardPage() {
       })
       .catch(() => {
         if (!active) return;
-        if (demoMode()) setSource("demo");
-        else {
-          setSource("real");
-          setError("Could not load admin statistics. Please try again.");
-        }
+        setSource("real");
+        setError("Could not load admin statistics. The server may be unreachable - please try again.");
       });
     return () => {
       active = false;
     };
   }, []);
 
-  const demo = source === "demo";
   const loading = source === "loading";
-  const completed = demo
-    ? 942
-    : (stats?.bookingStatusDistribution.find(
-        (row) => row.status === "completed",
-      )?.count ?? 0);
-  const popular: PopularRow[] = demo
-    ? [...demoPackages]
-        .sort((a, b) => b.totalBookings - a.totalBookings)
-        .slice(0, 5)
-        .map((p) => ({
-          id: p.id,
-          name: p.name,
-          category: p.category,
-          image: p.image,
-          totalBookings: p.totalBookings,
-        }))
-    : (stats?.popularPackages ?? []).map((row) => {
+  const completed =
+    stats?.bookingStatusDistribution.find((row) => row.status === "completed")
+      ?.count ?? 0;
+  const popular: PopularRow[] = (stats?.popularPackages ?? []).map((row) => {
         const pkg = packages.find((p) => p.id === row.packageId);
         return {
           id: row.packageId,
@@ -112,47 +86,46 @@ export default function AdminDashboardPage() {
         };
       });
   const max = popular[0]?.totalBookings ?? 1;
-  const value = (real: string, demoValue: string) =>
-    loading ? "..." : demo ? demoValue : real;
+  const value = (real: string) => (loading ? "..." : real);
 
   return (
     <div className="space-y-6">
-      {error && <DataNotice message={error} />}
+      {error && <div className="flex flex-wrap items-center gap-3"><div className="flex-1"><DataNotice message={error} /></div><button onClick={() => window.location.reload()} className="rounded-full border border-border-warm bg-white px-4 py-2 text-sm font-semibold text-burgundy hover:border-burgundy">Retry</button></div>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
         <StatCard
           label="Total Customers"
-          value={value(String(stats?.totalCustomers ?? 0), "2,480")}
-          hint={demo ? "12% this month" : "Registered customers"}
+          value={value(String(stats?.totalCustomers ?? 0))}
+          hint="Registered customers"
           icon={<Users className="h-6 w-6" />}
         />
         <StatCard
           label="Catering Managers"
-          value={value(String(stats?.totalManagers ?? 0), "120")}
-          hint={demo ? "8% this month" : "Authorized partners"}
+          value={value(String(stats?.totalManagers ?? 0))}
+          hint="Authorized partners"
           icon={<UtensilsCrossed className="h-6 w-6" />}
         />
         <StatCard
           label="Total Packages"
-          value={value(String(stats?.totalPackages ?? 0), "356")}
-          hint={demo ? "15% this month" : "All packages on the platform"}
+          value={value(String(stats?.totalPackages ?? 0))}
+          hint="All packages on the platform"
           icon={<Package className="h-6 w-6" />}
         />
         <StatCard
           label="Total Bookings"
-          value={value(String(stats?.totalBookings ?? 0), "1,284")}
-          hint={demo ? "18% this month" : "All booking requests"}
+          value={value(String(stats?.totalBookings ?? 0))}
+          hint="All booking requests"
           icon={<CalendarCheck2 className="h-6 w-6" />}
         />
         <StatCard
           label="Completed Events"
-          value={value(String(completed), "942")}
-          hint={demo ? "10% this month" : "Events marked completed"}
+          value={value(String(completed))}
+          hint="Events marked completed"
           icon={<CheckCircle2 className="h-6 w-6" />}
         />
         <StatCard
           label="Total Revenue"
-          value={value(bdt(stats?.totalRevenue ?? 0), bdt(4860000))}
-          hint={demo ? "22% vs last period" : "Verified paid payments"}
+          value={value(bdt(stats?.totalRevenue ?? 0))}
+          hint="Verified paid payments"
           icon={<Wallet className="h-6 w-6" />}
         />
       </div>
@@ -165,23 +138,18 @@ export default function AdminDashboardPage() {
             Revenue performance · last 6 months
           </p>
           <div className="mt-3">
-            <MonthlyBarChart
-              metric="revenue"
-              data={
-                demo
-                  ? monthlyBookings
-                  : stats
-                    ? monthlyRevenueFromStats(stats)
-                    : []
-              }
-            />
+            {loading ? (
+              <div className="h-40 animate-pulse rounded-3xl bg-[#F7EAD7]" aria-label="Loading monthly revenue" />
+            ) : (
+              <MonthlyBarChart
+                metric="revenue"
+                data={stats ? monthlyRevenueFromStats(stats) : []}
+              />
+            )}
           </div>
           <p className="mt-2 flex items-center gap-2 text-xs text-muted-warm">
             <span className="h-2.5 w-2.5 rounded-full bg-burgundy" /> Total
-            revenue{" "}
-            {demo
-              ? `${bdt(4860000)} · 22% growth`
-              : bdt(stats?.totalRevenue ?? 0)}
+            revenue {loading ? "..." : bdt(stats?.totalRevenue ?? 0)}
           </p>
         </Card>
         <Card className="p-6">
@@ -197,15 +165,13 @@ export default function AdminDashboardPage() {
             <ViewAllLink href="/dashboard/admin/bookings" />
           </div>
           <div className="mt-4">
-            <BookingStatusDonut
-              data={
-                demo
-                  ? bookingStatusDistribution
-                  : stats
-                    ? statusSlicesFromStats(stats)
-                    : []
-              }
-            />
+            {loading ? (
+              <div className="mx-auto h-44 w-44 animate-pulse rounded-full bg-[#F7EAD7]" aria-label="Loading booking status" />
+            ) : (
+              <BookingStatusDonut
+                data={stats ? statusSlicesFromStats(stats) : []}
+              />
+            )}
           </div>
         </Card>
       </div>
@@ -217,10 +183,11 @@ export default function AdminDashboardPage() {
             </h2>
             <ViewAllLink href="/dashboard/admin/transactions" />
           </div>
-          <PaymentsTable
-            payments={demo ? demoPayments.slice(0, 5) : transactions}
-            showManager
-          />
+          {loading ? (
+            <p className="px-5 py-12 text-center text-sm text-muted-warm">Loading transactions...</p>
+          ) : (
+            <PaymentsTable payments={transactions} showManager />
+          )}
         </Card>
         <Card className="p-6">
           <div className="flex items-center justify-between">
@@ -229,7 +196,11 @@ export default function AdminDashboardPage() {
             </h2>
             <ViewAllLink href="/dashboard/admin/packages" />
           </div>
-          {popular.length === 0 ? (
+          {loading ? (
+            <div className="mt-5 space-y-3" aria-label="Loading popular packages">
+              {Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-12 animate-pulse rounded-2xl bg-[#F7EAD7]" />)}
+            </div>
+          ) : popular.length === 0 ? (
             <p className="mt-5 text-sm leading-6 text-muted-warm">
               No bookings yet. Popular packages will appear here after customers
               start booking.

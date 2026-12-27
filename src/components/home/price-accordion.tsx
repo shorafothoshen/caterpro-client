@@ -34,7 +34,7 @@ export function PriceAccordion({ priceRows }: { priceRows: CateringPackage[] | n
             </div>
           ) : priceRows.length === 0 ? (
             <p className="border-y border-dashed border-border-warm px-6 py-14 text-center text-muted-warm">
-              Package prices are not available right now. Please check back soon.
+              No packages yet. Package prices will appear here once catering partners add their packages.
             </p>
           ) : (
             <div>

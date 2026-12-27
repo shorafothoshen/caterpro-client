@@ -1,4 +1,4 @@
-import { IMAGES } from "@/lib/demo-data";
+import { IMAGES } from "@/lib/constants";
 import type { Booking, BookingStatus, PaymentStatus } from "@/lib/types/bookings";
 import type { Category, CateringPackage } from "@/lib/types/packages";
 import type { Payment } from "@/lib/types/payments";
@@ -46,7 +46,12 @@ const BOOKING_STATUSES: BookingStatus[] = [
 ];
 const PAYMENT_STATUSES: PaymentStatus[] = ["unpaid", "pending", "paid", "failed", "refunded"];
 
-
+/**
+ * Server booking -> client Booking type. The server already sends the flat
+ * fields (packageName, packageImage, category, pricePerPerson, ...) plus
+ * packageSnapshot and statusHistory, so this only fills safe defaults and
+ * trims an ISO datetime eventDate down to the YYYY-MM-DD the UI expects.
+ */
 export function normalizeBooking(raw: Record<string, unknown>): Booking | null {
   if (!raw || typeof raw !== "object") return null;
   const snapshot = (raw.packageSnapshot ?? {}) as Record<string, unknown>;

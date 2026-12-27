@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     >;
   } catch {
     return jsonError(
-      "Could not reach the booking server. Payment needs the live backend running - demo mode cannot take payment.",
+      "Could not reach the booking server. Payment needs the live backend running - please try again shortly.",
       502,
     );
   }

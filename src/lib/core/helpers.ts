@@ -1,7 +1,9 @@
 import { authFetch, getSession, protectedMutation } from "@/lib/core/server";
 import type { LoadResult, MutationResult } from "@/lib/types/api";
-import { demoMode } from "@/lib/utils";
 
+// Shared result handling for lib/api and lib/actions. All data comes
+// from the CaterPro server; errors are shown honestly, never replaced
+// with placeholder data. (401/403 redirect in core/server.)
 
 export const NETWORK_ERROR =
   "Could not reach the server. Please check that the backend is running and try again.";
@@ -52,8 +54,8 @@ export async function publicFetch<T>(api: string, init: RequestInit = {}): Promi
 }
 
 async function authedFetch<T>(api: string): Promise<FetchResult<T>> {
-  // Check the session first so demo preview / logged-out pages get an
-  // honest fallback result instead of the /unauthorized redirect.
+  // Check the session first so logged-out pages get an honest
+  // "please log in" result instead of the /unauthorized redirect.
   const session = await getSession();
   if (!session) return { kind: "no-session" };
   try {
@@ -70,9 +72,9 @@ export function toLoadResult<T>(
   normalize: (data: unknown) => T
 ): LoadResult<T> {
   if (result.kind === "ok") return { ok: true, data: normalize(result.data) };
-  if (result.kind === "http-error") return { ok: false, error: result.message, fallback: false };
-  if (result.kind === "no-session") return { ok: false, error: NO_TOKEN_ERROR, fallback: true };
-  return { ok: false, error: NETWORK_ERROR, fallback: true };
+  if (result.kind === "http-error") return { ok: false, error: result.message };
+  if (result.kind === "no-session") return { ok: false, error: NO_TOKEN_ERROR };
+  return { ok: false, error: NETWORK_ERROR };
 }
 
 export async function authedLoad<T>(
@@ -89,10 +91,7 @@ export async function authedMutation<T>(
   normalize?: (data: unknown) => T | null
 ): Promise<MutationResult<T>> {
   const session = await getSession();
-  if (!session) {
-    if (demoMode()) return { ok: true, demo: true, data: null };
-    return { ok: false, demo: false, error: NO_TOKEN_ERROR };
-  }
+  if (!session) return { ok: false, error: NO_TOKEN_ERROR };
   let result: FetchResult<unknown>;
   try {
     result = await readResult<unknown>(await protectedMutation(api, method, data));
@@ -101,9 +100,8 @@ export async function authedMutation<T>(
     result = { kind: "network-error" };
   }
   if (result.kind === "ok") {
-    return { ok: true, demo: false, data: normalize ? normalize(result.data) : (result.data as T) };
+    return { ok: true, data: normalize ? normalize(result.data) : (result.data as T) };
   }
-  if (result.kind === "http-error") return { ok: false, demo: false, error: result.message };
-  if (demoMode()) return { ok: true, demo: true, data: null };
-  return { ok: false, demo: false, error: NETWORK_ERROR };
+  if (result.kind === "http-error") return { ok: false, error: result.message };
+  return { ok: false, error: NETWORK_ERROR };
 }

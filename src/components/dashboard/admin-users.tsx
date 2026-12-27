@@ -1,18 +1,16 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Search } from "lucide-react";
-import { demoUsers } from "@/lib/demo-data";
 import { loadAdminUsers } from "@/lib/api/admin";
 import { updateAdminUser } from "@/lib/actions/users";
-import { demoMode } from "@/lib/utils";
 import { DataNotice } from "@/components/ui/data-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/use-toast";
 import type { AdminUser, Role } from "@/lib/types/users";
 
@@ -26,14 +24,12 @@ export function AdminUsers({ role }: { role: "manager" | "customer" }) {
     loadAdminUsers(role).then((result) => {
       if (!active) return;
       if (result.ok) setUsers(result.data);
-      else if (result.fallback && demoMode()) setUsers(demoUsers.filter((u) => u.role === role));
       else { setUsers([]); setError(result.error); }
-    }).catch(() => { if (active) setUsers(demoMode() ? demoUsers.filter((u) => u.role === role) : []); });
+    }).catch(() => { if (active) { setUsers([]); setError("Could not load users from the server. Please try again in a moment."); } });
     return () => { active = false; };
   }, [role]);
   const [search, setSearch] = useState("");
   const [addOpen, setAddOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", businessName: "" });
   const filtered = useMemo(() => (users ?? []).filter((u) =>
     u.name.toLowerCase().includes(search.toLowerCase()) || u.email.toLowerCase().includes(search.toLowerCase())), [users, search]);
 
@@ -45,10 +41,8 @@ export function AdminUsers({ role }: { role: "manager" | "customer" }) {
     }
     setUsers((list) => (list ?? []).filter((u) => u.id !== id));
     toast({
-      title: result.demo ? "Demo mode preview" : "Role updated",
-      description: result.demo
-        ? "The change was applied locally only."
-        : `User is now a ${next}. They must log out and back in to see the ${next} dashboard.`,
+      title: "Role updated",
+      description: `User is now a ${next}. They must log out and back in to see the ${next} dashboard.`,
       variant: "success",
     });
   }
@@ -60,8 +54,8 @@ export function AdminUsers({ role }: { role: "manager" | "customer" }) {
     }
     setUsers((list) => (list ?? []).map((u) => u.id === user.id ? { ...u, isActive: !u.isActive } : u));
     toast({
-      title: result.demo ? "Demo mode preview" : "Account status updated",
-      description: result.demo ? "The change was applied locally only." : "The change takes effect immediately.",
+      title: "Account status updated",
+      description: "The change takes effect immediately.",
       variant: "success",
     });
   }
@@ -73,7 +67,7 @@ export function AdminUsers({ role }: { role: "manager" | "customer" }) {
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`Search ${role}s by name or email...`} className="rounded-full pl-10" aria-label={`Search ${role}s`} /></div>
         {role === "manager" && <Button variant="saffron" onClick={() => setAddOpen(true)}><Plus className="h-4 w-4" /> Authorize Manager</Button>}
       </div>
-      {error && <div className="mt-5"><DataNotice message={error} /></div>}
+      {error && <div className="mt-5 flex flex-wrap items-center gap-3"><div className="flex-1"><DataNotice message={error} /></div><Button variant="outline" onClick={() => window.location.reload()}>Retry</Button></div>}
       <Card className="mt-5 overflow-hidden">
         <h2 className="px-5 pb-2 pt-5 font-heading text-2xl font-semibold">{role === "manager" ? "Catering Managers" : "Customers"} <span className="text-base font-normal text-muted-warm">({filtered.length})</span></h2>
         <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-left text-sm">
@@ -100,28 +94,15 @@ export function AdminUsers({ role }: { role: "manager" | "customer" }) {
                 </td>
               </tr>
             ))}
-            {filtered.length === 0 && <tr><td colSpan={7} className="px-5 py-12 text-center text-muted-warm">{users === null ? `Loading ${role}s...` : `No ${role}s match your search.`}</td></tr>}
+            {users === null && Array.from({ length: 4 }).map((_, i) => (
+              <tr key={i} className="border-b border-border-warm/70 last:border-0"><td colSpan={7} className="px-5 py-4"><Skeleton className="h-10 w-full" /></td></tr>
+            ))}
+            {users !== null && filtered.length === 0 && !error && <tr><td colSpan={7} className="px-5 py-12 text-center text-muted-warm">{search ? `No ${role}s match your search.` : `No ${role}s yet. Accounts will appear here once they register.`}</td></tr>}
           </tbody></table></div>
       </Card>
 
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Authorize catering manager">
-        {demoMode() ? (
-          <>
-            <p className="text-sm leading-6 text-muted-warm">Manager accounts are created only with admin authorization. The manager will sign in with this email and get the manager dashboard.</p>
-            <form className="mt-5 space-y-4" onSubmit={(e) => {
-              e.preventDefault();
-              setUsers((list) => [{ id: `u-${Date.now()}`, name: form.name, email: form.email, phone: "+880 1700-000000", role: "manager", businessName: form.businessName, location: "Dhaka", isActive: true, joined: new Date().toISOString().slice(0, 10), totalBookings: 0 }, ...(list ?? [])]);
-              setAddOpen(false); setForm({ name: "", email: "", businessName: "" });
-              toast({ title: "Demo mode preview", description: "The manager was added locally only. Nothing was sent to a server.", variant: "success" });
-            }}>
-              <div><Label>Manager Name</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Full name" /></div>
-              <div><Label>Email Address</Label><Input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="manager@business.com" /></div>
-              <div><Label>Business Name</Label><Input required value={form.businessName} onChange={(e) => setForm({ ...form, businessName: e.target.value })} placeholder="e.g. Dhaka Royal Catering" /></div>
-              <Button type="submit" className="w-full py-3">Authorize Manager</Button>
-            </form>
-          </>
-        ) : (
-          <div className="space-y-4">
+        <div className="space-y-4">
             <p className="text-sm leading-6 text-muted-warm">
               For security, an admin cannot create another person&apos;s account or password here.
               Ask the catering manager to register first with their own email (they start as a customer),
@@ -133,7 +114,6 @@ export function AdminUsers({ role }: { role: "manager" | "customer" }) {
             </p>
             <Button className="w-full py-3" onClick={() => setAddOpen(false)}>Got it</Button>
           </div>
-        )}
       </Modal>
     </div>
   );

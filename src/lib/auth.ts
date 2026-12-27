@@ -5,18 +5,18 @@ import { jwt } from "better-auth/plugins";
 import { admin } from "better-auth/plugins";
 
 function createAuth() {
-  // Lazy init: importing this file must not crash the build or demo mode
-  // when env vars are missing. A clear error is thrown only when an auth
+  // Lazy init: importing this file must not crash the build when env
+  // vars are missing. A clear error is thrown only when an auth
   // or payment route is actually hit without the env set.
   const uri = process.env.MONGODB_DATABASE_URI ?? process.env.MONGODB_URI;
   if (!uri) {
     throw new Error(
-      "MONGODB_DATABASE_URI is not set. Copy .env.example to .env.local and fill in your MongoDB Atlas connection string."
+      "MONGODB_DATABASE_URI is not set. Set it in the client .env file with your MongoDB Atlas connection string."
     );
   }
   if (!process.env.BETTER_AUTH_SECRET) {
     throw new Error(
-      "BETTER_AUTH_SECRET is not set. Copy .env.example to .env.local and set a long random secret."
+      "BETTER_AUTH_SECRET is not set. Set it in the client .env file as a long random secret."
     );
   }
   const client = new MongoClient(uri);
@@ -24,6 +24,11 @@ function createAuth() {
   return betterAuth({
     secret: process.env.BETTER_AUTH_SECRET,
     baseURL: process.env.BETTER_AUTH_URL,
+    trustedOrigins: [
+      process.env.BETTER_AUTH_URL,
+      process.env.NEXT_PUBLIC_APP_URL,
+      "http://localhost:3000",
+    ].filter((origin): origin is string => Boolean(origin)),
     advanced: {
       cookies: {
         session_data: {
@@ -115,6 +120,7 @@ function createAuth() {
                 ? user.role
                 : "customer",
             userRole: user.role === "manager" ? "manager" : "customer",
+            isActive: user.isActive !== false,
           }),
         },
       }),

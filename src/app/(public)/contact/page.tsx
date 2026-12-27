@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { ChevronDown, Clock, Mail, MapPin, Phone, SendHorizonal, ShieldCheck } from "lucide-react";
 import { FacebookIcon, InstagramIcon, LinkedinIcon } from "@/components/ui/social-icons";
-import { IMAGES } from "@/lib/demo-data";
+import { IMAGES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { sendContactMessage } from "@/lib/actions/contact";
 import { Button } from "@/components/ui/button";
@@ -45,10 +45,8 @@ export default function ContactPage() {
     }
     form.reset();
     toast({
-      title: result.demo ? "Demo mode preview" : "Message sent",
-      description: result.demo
-        ? "Nothing was sent to a server. Run the backend to save contact messages."
-        : "Our team will get back to you shortly. We usually reply within 2 hours, Mon - Sat.",
+      title: "Message sent",
+      description: "Our team will get back to you shortly. We usually reply within 2 hours, Mon - Sat.",
       variant: "success",
     });
   }

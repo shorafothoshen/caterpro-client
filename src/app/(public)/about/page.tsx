@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, BadgeCheck, HandCoins, Star, Tags } from "lucide-react";
-import { IMAGES, testimonials as demoTestimonials } from "@/lib/demo-data";
+import { IMAGES } from "@/lib/constants";
+import { DataNotice } from "@/components/ui/data-notice";
 import { loadHomeStats, loadTestimonials } from "@/lib/api/home";
-import { demoMode } from "@/lib/utils";
 import type { HomeStats, Testimonial } from "@/lib/types/home";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -21,32 +21,36 @@ const chefs = [
 
 export default function AboutPage() {
   const [homeStats, setHomeStats] = useState<HomeStats | null>(null);
-  const [testimonials, setTestimonials] = useState<Testimonial[]>(demoMode() ? demoTestimonials : []);
+  const [testimonials, setTestimonials] = useState<Testimonial[] | null>(null);
+  const [error, setError] = useState("");
   useEffect(() => {
-    loadHomeStats().then((result) => { if (result.ok) setHomeStats(result.data); }).catch(() => {});
+    const showError = (message: string) => setError((prev) => prev || message);
+    loadHomeStats().then((result) => {
+      if (result.ok) setHomeStats(result.data);
+      else showError(result.error);
+    }).catch(() => showError("Could not load platform statistics. Please try again."));
     loadTestimonials().then((result) => {
       if (result.ok) setTestimonials(result.data);
-      else if (result.fallback && demoMode()) setTestimonials(demoTestimonials);
-      else setTestimonials([]);
-    }).catch(() => setTestimonials(demoMode() ? demoTestimonials : []));
+      else { setTestimonials([]); showError(result.error); }
+    }).catch(() => { setTestimonials([]); showError("Could not load customer reviews. Please try again."); });
   }, []);
-  const quote = testimonials[0] ?? null;
-  const statRows: [string, string][] = demoMode()
-    ? [["500+", "Events Served Every Month"], ["120+", "Verified Partners Across Bangladesh"], ["64", "Districts Covered"], ["4.9", "Average Rating from Hosts"]]
-    : [
-        [homeStats ? String(homeStats.completedEvents) : "-", "Completed Events"],
-        [homeStats ? String(homeStats.totalManagers) : "-", "Verified Catering Partners"],
-        [homeStats ? String(homeStats.totalCategories) : "-", "Catering Categories"],
-        [homeStats?.averageRating ? homeStats.averageRating.toFixed(1) : "-", "Average Package Rating"],
-      ];
+  const quote = testimonials?.[0] ?? null;
+  const statsLoading = homeStats === null && !error;
+  const statRows: [string, string][] = [
+    [homeStats ? String(homeStats.completedEvents) : statsLoading ? "..." : "-", "Completed Events"],
+    [homeStats ? String(homeStats.totalManagers) : statsLoading ? "..." : "-", "Verified Catering Partners"],
+    [homeStats ? String(homeStats.totalCategories) : statsLoading ? "..." : "-", "Catering Categories"],
+    [homeStats?.averageRating ? homeStats.averageRating.toFixed(1) : statsLoading ? "..." : "-", "Average Package Rating"],
+  ];
   return (
     <>
+      {error && <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 pt-6 sm:px-6 lg:px-8"><div className="flex-1"><DataNotice message={error} /></div><button onClick={() => window.location.reload()} className="rounded-full border border-border-warm bg-white px-4 py-2 text-sm font-semibold text-burgundy hover:border-burgundy">Retry</button></div>}
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-14 pt-12 sm:px-6 lg:grid-cols-2 lg:px-8 lg:pt-20">
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <h1 className="font-heading text-5xl font-semibold leading-[1.08] text-charcoal md:text-[60px]">Bringing Bangladesh together, <span className="italic text-burgundy">one feast</span> at a time</h1>
           <p className="mt-5 max-w-xl text-[17px] leading-8 text-muted-warm">CaterPro connects customers with verified catering businesses across Bangladesh - so every wedding, corporate event and family gathering feels personal, effortless and worth remembering.</p>
           <Link href="/packages"><Button className="mt-8 px-6 py-3.5">Explore Catering Services <ArrowRight className="h-4 w-4" /></Button></Link>
-          <p className="mt-6 flex items-center gap-2 text-sm text-muted-warm"><span className="flex gap-0.5">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-saffron text-saffron" />)}</span><strong className="text-charcoal">{demoMode() ? "4.9/5" : homeStats?.averageRating ? `${homeStats.averageRating.toFixed(1)}/5` : "-"}</strong> {demoMode() ? "from 2,500+ happy hosts" : homeStats ? `from ${homeStats.totalCustomers} registered hosts` : "from registered hosts"}</p>
+          <p className="mt-6 flex items-center gap-2 text-sm text-muted-warm"><span className="flex gap-0.5">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-saffron text-saffron" />)}</span><strong className="text-charcoal">{homeStats?.averageRating ? `${homeStats.averageRating.toFixed(1)}/5` : "-"}</strong> {homeStats ? `from ${homeStats.totalCustomers} registered hosts` : "from registered hosts"}</p>
         </motion.div>
         <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7 }} className="relative mx-auto w-full max-w-[560px]">
           <Image src={IMAGES.hero} alt="Chefs serving a wedding buffet" width={1100} height={1300} priority className="arch ml-auto h-[500px] w-[82%] object-cover sm:h-[560px]" />
@@ -96,7 +100,7 @@ export default function AboutPage() {
           ))}
         </div>
         <motion.blockquote {...fadeUp} className="mx-auto mt-16 max-w-3xl text-center">
-          <p className="font-heading text-2xl italic leading-relaxed md:text-[28px]">{quote ? `“${quote.text}”` : "Customer reviews will appear here after completed events."}</p>
+          <p className="font-heading text-2xl italic leading-relaxed md:text-[28px]">{testimonials === null ? "Loading customer reviews..." : quote ? `“${quote.text}”` : "No customer reviews yet. Reviews will appear here after completed events."}</p>
           <footer className="mt-5"><p className="flex justify-center gap-0.5">{Array.from({ length: quote?.rating ?? 0 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-saffron text-saffron" />)}</p>
           <p className="mt-2 font-semibold">{quote?.name ?? "CaterPro hosts"}</p><p className="text-sm text-muted-warm">{quote?.event ?? "Reviews from verified bookings"}</p></footer>
         </motion.blockquote>

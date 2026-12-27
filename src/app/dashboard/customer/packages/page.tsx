@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { fetchPackages } from "@/lib/api/packages";
-import { CATEGORIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -32,7 +31,7 @@ export default function CustomerPackagesPage() {
     <div>
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap gap-2">
-          {["All", ...CATEGORIES].map((c) => (
+          {["All", ...Array.from(new Set((packages ?? []).map((p) => p.category)))].map((c) => (
             <button
               key={c}
               onClick={() => setCategory(c)}

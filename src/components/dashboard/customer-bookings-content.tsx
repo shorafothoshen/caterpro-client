@@ -4,8 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { loadMyBookings } from "@/lib/api/bookings";
 import { loadMyPayments } from "@/lib/api/payments";
 import { useSession } from "@/lib/auth-client";
-import { demoBookings, demoPayments } from "@/lib/demo-data";
-import { cn, demoMode } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { DataNotice } from "@/components/ui/data-notice";
 import { BookingsTable } from "@/components/dashboard/bookings-table";
@@ -29,8 +28,8 @@ export function CustomerBookingsContent() {
   const [manual, setManual] = useState<{ tab: string | null; value: (typeof FILTERS)[number]["value"] } | null>(null);
   const filter = manual && manual.tab === tabParam ? manual.value : tabFilter;
   const setFilter = (value: (typeof FILTERS)[number]["value"]) => setManual({ tab: tabParam, value });
-  // null = still loading. A real empty list stays empty; demo rows are used
-  // only when the API could not be reached (or no login) and demo mode is on.
+  // null = still loading (skeleton text). A real empty list stays empty
+  // and shows the table empty state; only a failed load shows an error.
   const [mine, setMine] = useState<Booking[] | null>(null);
   const [payments, setPayments] = useState<Payment[] | null>(null);
   const [error, setError] = useState("");
@@ -38,8 +37,6 @@ export function CustomerBookingsContent() {
   useEffect(() => {
     if (isPending) return;
     let active = true;
-    const demoBookingsFallback = () => demoBookings.filter((b) => b.customerName === "Shorafot Hossain");
-    const demoPaymentsFallback = () => demoPayments.filter((pay) => pay.customerName === "Shorafot Hossain");
     Promise.all([
       loadMyBookings(),
       userId ? loadMyPayments(userId) : Promise.resolve(null),
@@ -48,11 +45,7 @@ export function CustomerBookingsContent() {
       if (bookingResult.ok) {
         setMine(bookingResult.data);
         if (paymentResult?.ok) setPayments(paymentResult.data);
-        else if (paymentResult && paymentResult.fallback && demoMode()) setPayments(demoPaymentsFallback());
         else { setPayments([]); if (paymentResult) setError(paymentResult.error); }
-      } else if (bookingResult.fallback && demoMode()) {
-        setMine(demoBookingsFallback());
-        setPayments(demoPaymentsFallback());
       } else {
         setMine([]);
         setPayments([]);
@@ -60,8 +53,7 @@ export function CustomerBookingsContent() {
       }
     }).catch(() => {
       if (!active) return;
-      if (demoMode()) { setMine(demoBookingsFallback()); setPayments(demoPaymentsFallback()); }
-      else { setMine([]); setPayments([]); setError("Could not load your bookings. Please try again."); }
+      setMine([]); setPayments([]); setError("Could not load your bookings. The server may be unreachable - please try again.");
     });
     return () => { active = false; };
   }, [isPending, userId]);
@@ -77,7 +69,7 @@ export function CustomerBookingsContent() {
           <button key={f.value} onClick={() => setFilter(f.value)} className={cn("rounded-full px-4 py-2 text-sm font-semibold transition", filter === f.value ? "bg-burgundy text-ivory" : "border border-border-warm bg-white hover:border-burgundy")}>{f.label}</button>
         ))}
       </div>
-      {error && <div className="mt-5"><DataNotice message={error} /></div>}
+      {error && <div className="mt-5 flex flex-wrap items-center gap-3"><div className="flex-1"><DataNotice message={error} /></div><button onClick={() => window.location.reload()} className="rounded-full border border-border-warm bg-white px-4 py-2 text-sm font-semibold text-burgundy hover:border-burgundy">Retry</button></div>}
       <Card className="mt-5 overflow-hidden">
         <h2 className="px-5 pb-2 pt-5 font-heading text-2xl font-semibold">{filter === "payments" ? "Payment History" : "My Bookings"}</h2>
         {filter === "payments"

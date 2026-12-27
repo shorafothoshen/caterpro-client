@@ -1,26 +1,24 @@
 "use server";
+import { getApiBaseUrl } from "@/lib/core/api-url";
 import { authedLoad, NETWORK_ERROR, publicFetch } from "@/lib/core/helpers";
 import { normalizePackage, normalizePackageList } from "@/lib/api/normalize";
-import { demoPackages } from "@/lib/demo-data";
 import type { LoadResult } from "@/lib/types/api";
 import type { CateringPackage, PackagesPage, PackagesQuery } from "@/lib/types/packages";
-import { demoMode } from "@/lib/utils";
 
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+const BASE_URL = getApiBaseUrl();
 
 // packages related apis
 
 export const loadPackages = async (): Promise<LoadResult<CateringPackage[]>> => {
   const result = await publicFetch<unknown>(`${BASE_URL}/packages?limit=100`);
   if (result.kind === "ok") return { ok: true, data: normalizePackageList(result.data) };
-  if (result.kind === "http-error") return { ok: false, error: result.message, fallback: false };
-  return { ok: false, error: NETWORK_ERROR, fallback: true };
+  if (result.kind === "http-error") return { ok: false, error: result.message };
+  return { ok: false, error: NETWORK_ERROR };
 };
 
 export const fetchPackages = async (): Promise<CateringPackage[]> => {
   const result = await loadPackages();
-  if (result.ok) return result.data;
-  return result.fallback && demoMode() ? demoPackages : [];
+  return result.ok ? result.data : [];
 };
 
 /** GET /packages with backend search, filter, sort and pagination. */
@@ -55,9 +53,6 @@ export const fetchPackage = async (id: string): Promise<CateringPackage | null> 
     `${BASE_URL}/packages/${encodeURIComponent(id)}`
   );
   if (result.kind === "ok") return normalizePackage(result.data);
-  if (result.kind === "network-error" && demoMode()) {
-    return demoPackages.find((pkg) => pkg.id === id) ?? null;
-  }
   return null;
 };
 

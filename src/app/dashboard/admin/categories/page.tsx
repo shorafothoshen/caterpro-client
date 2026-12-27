@@ -2,10 +2,9 @@
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { categories as demoCategories, demoPackages } from "@/lib/demo-data";
+import { IMAGES } from "@/lib/constants";
 import { createCategory, deleteCategory, updateCategory } from "@/lib/actions/categories";
 import { loadCategories } from "@/lib/api/categories";
-import { demoMode } from "@/lib/utils";
 import { DataNotice } from "@/components/ui/data-notice";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { Button } from "@/components/ui/button";
@@ -21,7 +20,6 @@ import type { Category } from "@/lib/types/packages";
 export default function AdminCategoriesPage() {
   const { toast } = useToast();
   const [categories, setCategories] = useState<Category[] | null>(null);
-  const [source, setSource] = useState<"real" | "demo">("real");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -32,10 +30,6 @@ export default function AdminCategoriesPage() {
         if (!active) return;
         if (result.ok) {
           setCategories(result.data);
-          setSource("real");
-        } else if (result.fallback && demoMode()) {
-          setCategories(demoCategories);
-          setSource("demo");
         } else {
           setCategories([]);
           setError(result.error);
@@ -43,8 +37,8 @@ export default function AdminCategoriesPage() {
       })
       .catch(() => {
         if (active) {
-          setCategories(demoMode() ? demoCategories : []);
-          if (demoMode()) setSource("demo");
+          setCategories([]);
+          setError("Could not load categories. The server may be unreachable - please try again.");
         }
       });
     return () => {
@@ -55,10 +49,7 @@ export default function AdminCategoriesPage() {
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<Category | null>(null);
   const [form, setForm] = useState({ name: "", description: "", image: "" });
-  const countFor = (c: Category) =>
-    source === "demo"
-      ? demoPackages.filter((p) => p.category === c.name).length
-      : c.packageCount;
+  const countFor = (c: Category) => c.packageCount;
 
   function openCreate() {
     setForm({ name: "", description: "", image: "" });
@@ -75,7 +66,7 @@ export default function AdminCategoriesPage() {
     const payload = {
       name: form.name.trim(),
       description: form.description.trim(),
-      image: form.image.trim(),
+      image: form.image.trim() || IMAGES.banquet,
     };
     const result = editing
       ? await updateCategory(editing.id, payload)
@@ -91,41 +82,6 @@ export default function AdminCategoriesPage() {
       });
       return;
     }
-    if (result.demo) {
-      if (editing) {
-        setCategories((list) =>
-          (list ?? []).map((c) =>
-            c.id === editing.id
-              ? {
-                  ...c,
-                  ...form,
-                  slug: form.name.toLowerCase().replace(/\s+/g, "-"),
-                }
-              : c,
-          ),
-        );
-        setEditing(null);
-      } else {
-        setCategories((list) => [
-          ...(list ?? []),
-          {
-            id: `cat-${Date.now()}`,
-            ...form,
-            slug: form.name.toLowerCase().replace(/\s+/g, "-"),
-            image: form.image || demoCategories[0].image,
-            packageCount: 0,
-          },
-        ]);
-        setCreating(false);
-      }
-      toast({
-        title: "Demo mode preview",
-        description:
-          "The change was applied locally only. Nothing was sent to a server.",
-        variant: "success",
-      });
-      return;
-    }
     if (result.data) {
       const saved = result.data;
       setCategories((list) =>
@@ -137,6 +93,10 @@ export default function AdminCategoriesPage() {
             )
           : [...(list ?? []), saved],
       );
+    }
+    if (!result.data) {
+      const refreshed = await loadCategories().catch(() => null);
+      if (refreshed?.ok) setCategories(refreshed.data);
     }
     toast({
       title: editing ? "Category updated" : "Category created",
@@ -162,10 +122,8 @@ export default function AdminCategoriesPage() {
     setCategories((l) => (l ?? []).filter((c) => c.id !== target.id));
     setDeleting(null);
     toast({
-      title: result.demo ? "Demo mode preview" : "Category deleted",
-      description: result.demo
-        ? "The category was removed locally only."
-        : "The category has been removed.",
+      title: "Category deleted",
+      description: "The category has been removed.",
       variant: "success",
     });
   }
@@ -182,6 +140,8 @@ export default function AdminCategoriesPage() {
       </div>
       <ImageUpload
         label="Category Image"
+        title="Add a category photo"
+        helper="Guests will see this photo on the home page category section. JPG or PNG, up to 10MB."
         name="caterpro-category"
         value={form.image}
         onChange={(url) => setForm({ ...form, image: url })}
@@ -210,14 +170,17 @@ export default function AdminCategoriesPage() {
         </Button>
       </div>
       {error && (
-        <div className="mt-5">
-          <DataNotice message={error} />
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="flex-1"><DataNotice message={error} /></div>
+          <button onClick={() => window.location.reload()} className="rounded-full border border-border-warm bg-white px-4 py-2 text-sm font-semibold text-burgundy hover:border-burgundy">Retry</button>
         </div>
       )}
       {categories === null && (
-        <p className="mt-5 text-center text-sm text-muted-warm">
-          Loading categories...
-        </p>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5" aria-label="Loading categories">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="h-72 animate-pulse rounded-3xl bg-[#F7EAD7]" />
+          ))}
+        </div>
       )}
       {categories !== null && categories.length === 0 && !error && (
         <p className="mt-5 rounded-3xl border border-dashed border-border-warm bg-white px-6 py-14 text-center text-muted-warm">

@@ -5,7 +5,7 @@ import { AiAssistant } from "@/components/ai/ai-assistant";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { Button } from "@/components/ui/button";
-import { IMAGES } from "@/lib/demo-data";
+import { IMAGES } from "@/lib/constants";
 
 export default function NotFound() {
   return (

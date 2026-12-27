@@ -4,12 +4,13 @@ import { Search } from "lucide-react";
 import { loadManagerBookings } from "@/lib/api/bookings";
 import { updateBookingStatusResult } from "@/lib/actions/bookings";
 import { DataNotice } from "@/components/ui/data-notice";
-import { demoBookings } from "@/lib/demo-data";
-import { cn, demoMode } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { BookingsTable } from "@/components/dashboard/bookings-table";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/use-toast";
 import type { Booking, BookingStatus } from "@/lib/types/bookings";
 
@@ -23,12 +24,11 @@ const FILTERS: { label: string; value: BookingStatus | "all" }[] = [
 
 export default function ManagerBookingsPage() {
   const { toast } = useToast();
-  // null = still loading. A real empty list stays empty; demo bookings are
-  // used only when the API did not answer and demo mode is on. Decisions on
-  // real bookings go to the server; demo decisions stay local.
+  // null = still loading (skeleton). An empty server list stays empty
+  // and shows an empty state, never an error. Decisions go to the server.
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [error, setError] = useState("");
-  const [source, setSource] = useState<"real" | "demo">("demo");
+  const [reloadKey, setReloadKey] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [filter, setFilter] =
     useState<(typeof FILTERS)[number]["value"]>("all");
@@ -36,29 +36,31 @@ export default function ManagerBookingsPage() {
 
   useEffect(() => {
     let active = true;
-    const demoFallback = () => {
-      if (!active) return;
-      setSource("demo");
-      setBookings(demoMode() ? demoBookings : []);
-    };
     loadManagerBookings()
       .then((result) => {
         if (!active) return;
         if (result.ok) {
-          setSource("real");
           setBookings(result.data);
-        } else if (result.fallback && demoMode()) demoFallback();
-        else {
-          setSource("real");
+        } else {
           setBookings([]);
           setError(result.error);
         }
       })
-      .catch(demoFallback);
+      .catch(() => {
+        if (!active) return;
+        setBookings([]);
+        setError("Could not load booking requests. Please check the server is running and try again.");
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
+
+  function retry() {
+    setError("");
+    setBookings(null);
+    setReloadKey((key) => key + 1);
+  }
 
   const filtered = useMemo(
     () =>
@@ -78,30 +80,26 @@ export default function ManagerBookingsPage() {
     setBookings((list) =>
       (list ?? []).map((b) => (b.id === id ? { ...b, status } : b)),
     );
-    if (source === "real") {
-      setBusyId(id);
-      const result = await updateBookingStatusResult(id, status);
-      setBusyId(null);
-      if (!result.ok) {
-        setBookings(previous);
-        toast({
-          title: "Could not update booking",
-          description: result.error,
-          variant: "error",
-        });
-        return;
-      }
-      if (result.data)
-        setBookings((list) =>
-          (list ?? []).map((b) => (b.id === id ? (result.data as Booking) : b)),
-        );
+    setBusyId(id);
+    const result = await updateBookingStatusResult(id, status);
+    setBusyId(null);
+    if (!result.ok) {
+      setBookings(previous);
+      toast({
+        title: "Could not update booking",
+        description: result.error,
+        variant: "error",
+      });
+      return;
     }
+    if (result.data)
+      setBookings((list) =>
+        (list ?? []).map((b) => (b.id === id ? (result.data as Booking) : b)),
+      );
     toast({
       title: status === "confirmed" ? "Booking accepted" : "Booking rejected",
       description:
-        source === "real"
-          ? "The customer can see the new status in their dashboard. Package price cannot be changed per booking."
-          : "Demo mode preview: the decision was applied locally only.",
+        "The customer can see the new status in their dashboard. Package price cannot be changed per booking.",
       variant: "success",
     });
   }
@@ -183,9 +181,14 @@ export default function ManagerBookingsPage() {
         </Card>
       )}
 
-      {error && (
-        <div className="mt-5">
-          <DataNotice message={error} />
+      {error && bookings !== null && bookings.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <DataNotice message={error} />
+          </div>
+          <Button variant="outline" onClick={retry}>
+            Retry
+          </Button>
         </div>
       )}
       <Card className="mt-5 overflow-hidden">
@@ -193,9 +196,34 @@ export default function ManagerBookingsPage() {
           Booking Requests
         </h2>
         {bookings === null ? (
-          <p className="px-5 py-12 text-center text-sm text-muted-warm">
-            Loading booking requests...
-          </p>
+          <div className="space-y-3 px-5 py-6">
+            <Skeleton className="h-10 w-full rounded-2xl" />
+            <Skeleton className="h-10 w-full rounded-2xl" />
+            <Skeleton className="h-10 w-2/3 rounded-2xl" />
+          </div>
+        ) : error && bookings.length === 0 ? (
+          <div className="p-5">
+            <EmptyState
+              title="Could not load booking requests"
+              message={`${error} Your requests are safe - please try again in a moment.`}
+              action={<Button onClick={retry}>Retry</Button>}
+            />
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-5">
+            <EmptyState
+              title={
+                search || filter !== "all"
+                  ? "No bookings match your view"
+                  : "No booking requests yet"
+              }
+              message={
+                search || filter !== "all"
+                  ? "Try a different search or filter to see other bookings."
+                  : "When customers book your packages, their requests will appear here for your decision."
+              }
+            />
+          </div>
         ) : (
           <BookingsTable bookings={filtered} showCustomer showPayNow={false} />
         )}

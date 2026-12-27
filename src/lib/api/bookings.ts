@@ -1,9 +1,10 @@
 "use server";
+import { getApiBaseUrl } from "@/lib/core/api-url";
 import { authedLoad } from "@/lib/core/helpers";
 import { normalizeBooking, normalizeBookingList } from "@/lib/api/normalize";
 import type { Booking } from "@/lib/types/bookings";
 
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api").replace(/\/$/, "");
+const BASE_URL = getApiBaseUrl();
 
 // bookings related apis
 
@@ -18,8 +19,8 @@ export const loadBookingById = async (id: string) =>
     normalizeBooking(data as Record<string, unknown>)
   );
 
-/** Plain list fetchers: the list, or null so the caller can fall back
- * to demo data in demo mode or show an empty state otherwise. */
+/** Plain list fetchers: the server list (empty stays empty), or null
+ * when the load failed so the caller can show a soft error with retry. */
 export const fetchMyBookings = async (): Promise<Booking[] | null> => {
   const result = await loadMyBookings();
   return result.ok ? result.data : null;
