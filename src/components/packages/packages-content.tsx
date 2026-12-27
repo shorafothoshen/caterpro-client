@@ -38,7 +38,14 @@ export function PackagesContent() {
   useEffect(() => {
     loadCategoryNames(CATEGORIES).then(setCategoryNames).catch(() => {});
   }, []);
-  useEffect(() => { setPage(1); }, [search, selected, maxPrice, minGuests, sort]);
+  // Any filter change goes back to page 1 (adjusting state during
+  // render, as React recommends instead of an effect).
+  const filterKey = JSON.stringify([search, selected, maxPrice, minGuests, sort]);
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (prevFilterKey !== filterKey) {
+    setPrevFilterKey(filterKey);
+    setPage(1);
+  }
 
   // Backend search, filter, sort and pagination (v6): the filter state
   // goes to GET /packages and the server meta drives the pager. Demo

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { bdt, cn } from "@/lib/utils";
@@ -9,11 +9,9 @@ import { fadeUp } from "@/components/home/fade-up";
 import type { CateringPackage } from "@/types";
 
 export function PriceAccordion({ priceRows }: { priceRows: CateringPackage[] | null }) {
-  const [openRow, setOpenRow] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (priceRows?.length && openRow === null) setOpenRow(priceRows[0].id);
-  }, [priceRows, openRow]);
+  // undefined = untouched, so the first row is open by default.
+  const [chosenRow, setOpenRow] = useState<string | null | undefined>(undefined);
+  const openRow = chosenRow === undefined ? (priceRows?.[0]?.id ?? null) : chosenRow;
 
   return (
       <section className="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8">

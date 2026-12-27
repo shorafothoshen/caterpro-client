@@ -63,7 +63,7 @@ export default function AdminTransactionsPage() {
   }, []);
 
   const demo = source === "demo";
-  const all = payments ?? [];
+  const all = useMemo(() => payments ?? [], [payments]);
   const filtered = useMemo(
     () => (filter === "all" ? all : all.filter((pay) => pay.status === filter)),
     [filter, all],

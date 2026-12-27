@@ -1,5 +1,26 @@
 "use client";
-import type { ReactNode } from "react";
 
-/* shadcn-style primitives, themed for CaterPro */
-export const Label = ({ children, htmlFor }: { children: ReactNode; htmlFor?: string }) => <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-charcoal">{children}</label>;
+import * as React from "react";
+import * as LabelPrimitive from "@radix-ui/react-label";
+
+import { cn } from "@/lib/utils";
+
+/* shadcn/ui Label (Radix), themed for CaterPro. Keeps the existing
+   block layout and spacing so forms look exactly as before. */
+function Label({
+  className,
+  ...props
+}: React.ComponentProps<typeof LabelPrimitive.Root>) {
+  return (
+    <LabelPrimitive.Root
+      data-slot="label"
+      className={cn(
+        "mb-1.5 flex items-center gap-2 text-sm leading-none font-semibold text-charcoal select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export { Label };

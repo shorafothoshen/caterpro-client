@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /* CaterPro - Warm Banquet Editorial (final design tokens) */
 :root {
@@ -9,6 +10,29 @@
   --charcoal: #2b211e;
   --muted-warm: #7a6a63;
   --border-warm: #ecdcc8;
+
+  /* shadcn/ui theme variables, mapped to the CaterPro palette so the
+     shadcn components render in the same ivory / burgundy / saffron
+     design. components.json points the shadcn CLI at this file. */
+  --radius: 1rem;
+  --background: #fff8ee;
+  --foreground: #2b211e;
+  --card: #ffffff;
+  --card-foreground: #2b211e;
+  --popover: #ffffff;
+  --popover-foreground: #2b211e;
+  --primary: #6b1f2a;
+  --primary-foreground: #fff8ee;
+  --secondary: #fbeed3;
+  --secondary-foreground: #6b1f2a;
+  --muted: #f7ead7;
+  --muted-foreground: #7a6a63;
+  --accent: #e9a13b;
+  --accent-foreground: #45131c;
+  --destructive: #b91c1c;
+  --border: #ecdcc8;
+  --input: #ecdcc8;
+  --ring: #e9a13b;
 }
 
 @theme inline {
@@ -21,6 +45,30 @@
   --color-border-warm: var(--border-warm);
   --font-heading: var(--font-fraunces);
   --font-sans: var(--font-jakarta);
+
+  /* shadcn/ui color utilities (bg-primary, text-muted-foreground, ...) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
 html { scroll-behavior: smooth; }
@@ -41,3 +89,12 @@ h1, h2, h3, .font-heading { font-family: var(--font-fraunces), Georgia, serif; }
 
 input[type="range"] { accent-color: var(--burgundy); }
 ::selection { background: var(--saffron); color: var(--maroon-dark); }
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

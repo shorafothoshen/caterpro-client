@@ -20,15 +20,13 @@ export function CustomerBookingsContent() {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id;
   const tabParam = useSearchParams().get("tab");
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["value"]>(
-    tabParam === "payments" ? "payments" : "all"
-  );
-  // Sidebar links use ?tab=payments / ?tab=all; follow them even when
-  // the page is already open.
-  useEffect(() => {
-    if (tabParam === "payments") setFilter("payments");
-    else if (tabParam === "all") setFilter("all");
-  }, [tabParam]);
+  // Sidebar links use ?tab=payments / ?tab=all. The tab param decides
+  // the filter; clicking a filter chip overrides it until the tab
+  // param changes again.
+  const tabFilter = tabParam === "payments" ? "payments" : "all";
+  const [manual, setManual] = useState<{ tab: string | null; value: (typeof FILTERS)[number]["value"] } | null>(null);
+  const filter = manual && manual.tab === tabParam ? manual.value : tabFilter;
+  const setFilter = (value: (typeof FILTERS)[number]["value"]) => setManual({ tab: tabParam, value });
   // null = still loading. A real empty list stays empty; demo rows are used
   // only when the API could not be reached (or no login) and demo mode is on.
   const [mine, setMine] = useState<Booking[] | null>(null);

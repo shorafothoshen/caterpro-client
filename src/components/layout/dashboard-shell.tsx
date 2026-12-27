@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Bell, CalendarCheck2, CalendarClock, Compass, CreditCard, LayoutDashboard, LogOut, Menu, Package, Search, Sparkles, Tags, UserRound, Users, UtensilsCrossed, Wallet, type LucideIcon } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
@@ -94,8 +94,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     if (ownRole !== role) router.replace(dashboardPathForRole(ownRole));
   }, [isPending, session, sessionRole, role, router]);
 
-  const [search, setSearch] = useState("");
-  useEffect(() => { setSearch(window.location.search); }, [pathname]);
+  const searchParams = useSearchParams();
+  const search = searchParams.toString() ? `?${searchParams.toString()}` : "";
 
   if (!demoMode() && isPending) {
     return <div className="flex min-h-screen items-center justify-center bg-ivory"><p className="font-heading text-2xl text-burgundy">Loading your dashboard...</p></div>;
