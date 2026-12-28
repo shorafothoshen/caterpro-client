@@ -75,7 +75,7 @@ export function CustomerBookingsContent() {
         {filter === "payments"
           ? payments === null
             ? <p className="px-5 py-12 text-center text-sm text-muted-warm">Loading your payment history...</p>
-            : <PaymentsTable payments={payments} />
+            : <PaymentsTable payments={payments} bookings={mine ?? []} />
           : mine === null
             ? <p className="px-5 py-12 text-center text-sm text-muted-warm">Loading your bookings...</p>
             : <BookingsTable bookings={filtered} detailsBase="/dashboard/customer/bookings" />}

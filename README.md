@@ -24,7 +24,7 @@ recommends real packages from the platform.
 
 ## Live Site
 
-- Live URL: `TODO - add the deployed client URL here after deployment`
+- Live URL: https://caterpro-client-six.vercel.app/
 - API Server: `TODO - add the deployed server URL here after deployment`
 
 ## Screenshots

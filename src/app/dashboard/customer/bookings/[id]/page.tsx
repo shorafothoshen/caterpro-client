@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   Building2,
   CalendarDays,
-  Download,
   Headset,
   Leaf,
   MapPin,
@@ -27,6 +26,7 @@ import { StatusStepper } from "@/components/dashboard/status-stepper";
 import { fmtDate } from "@/lib/formatters";
 import { useToast } from "@/components/ui/use-toast";
 import { PayNowButton } from "@/components/dashboard/pay-now-button";
+import { DownloadInvoiceButton } from "@/components/dashboard/download-invoice-button";
 import { ReviewForm } from "@/components/dashboard/review-form";
 import type { Booking } from "@/lib/types/bookings";
 import type { MenuItem } from "@/lib/types/packages";
@@ -364,20 +364,7 @@ export default function BookingDetailsPage({
               Payment completed. Thank you!
             </div>
           ) : null}
-          <Button
-            variant="outline"
-            className="mt-4 w-full"
-            onClick={() =>
-              toast({
-                title: "Invoice not available yet",
-                description:
-                  "PDF invoice generation is not built yet. Your payment record is in Payment History.",
-                variant: "error",
-              })
-            }
-          >
-            <Download className="h-4 w-4" /> Download Invoice
-          </Button>
+          <DownloadInvoiceButton booking={booking} className="mt-4 w-full" />
           {status === "completed" && booking.paymentStatus === "paid" && (
             <ReviewForm bookingId={booking.id} />
           )}

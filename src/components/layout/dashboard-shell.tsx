@@ -7,6 +7,7 @@ import { authClient, signOut, useSession } from "@/lib/auth-client";
 import { loadManagerBookings } from "@/lib/api/bookings";
 import { cn, dashboardPathForRole } from "@/lib/utils";
 import { ClocheLogo } from "@/components/layout/cloche-logo";
+import { DashboardProfileMenu } from "@/components/layout/dashboard-profile-menu";
 import { Button } from "@/components/ui/button";
 
 type Role = "customer" | "manager" | "admin";
@@ -71,6 +72,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       : TITLES[pathname] ?? "Dashboard";
   const displayName = session?.user?.name ?? "";
   const displayEmail = session?.user?.email ?? "";
+  const displayImage = session?.user?.image?.trim() ? session.user.image : "";
+  const handleLogout = async () => { await signOut().catch(() => {}); router.refresh(); router.replace("/login"); };
 
   // Session + role guard. The session is re-fetched bypassing the
   // cookie cache before any redirect: a stale cached session (for
@@ -157,11 +160,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </div>
       )}
       <div className="border-t border-ivory/15 px-4 py-4">
-        <button onClick={async () => { await signOut().catch(() => {}); router.refresh(); router.replace("/login"); }} className="flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 font-medium text-ivory/85 hover:bg-white/10"><LogOut className="h-5 w-5" /> Logout</button>
-        <div className="mt-3 flex items-center gap-3 px-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-saffron font-heading text-lg font-semibold text-maroon-dark">{displayName.charAt(0)}</span>
-          <div className="min-w-0"><p className="truncate text-sm font-semibold">{displayName}</p><p className="truncate text-xs text-ivory/65">{displayEmail}</p></div>
-        </div>
+        <button onClick={handleLogout} className="flex w-full items-center gap-3 rounded-2xl border border-saffron/45 bg-maroon-dark/45 px-4 py-3 font-semibold text-saffron transition hover:bg-saffron hover:text-maroon-dark"><LogOut className="h-5 w-5 shrink-0" /> Logout</button>
       </div>
     </div>
   );
@@ -189,7 +188,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <button aria-label="Notifications" className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border-warm bg-white hover:border-burgundy">
               <Bell className="h-5 w-5" /><span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-saffron" />
             </button>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-burgundy font-heading text-lg font-semibold text-ivory">{displayName.charAt(0)}</span>
+            <DashboardProfileMenu name={displayName} email={displayEmail} image={displayImage} />
           </div>
         </header>
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
