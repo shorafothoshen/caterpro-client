@@ -80,7 +80,6 @@ export function CustomerBookingsContent() {
             ? <p className="px-5 py-12 text-center text-sm text-muted-warm">Loading your bookings...</p>
             : <BookingsTable bookings={filtered} detailsBase="/dashboard/customer/bookings" />}
       </Card>
-      <p className="mt-4 text-sm text-muted-warm">Pay Now appears only after the catering manager marks your event as Completed.</p>
     </div>
   );
 }

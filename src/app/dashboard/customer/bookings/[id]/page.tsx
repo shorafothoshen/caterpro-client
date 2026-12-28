@@ -10,7 +10,6 @@ import {
   Headset,
   Leaf,
   MapPin,
-  ShieldCheck,
   Tag,
   Users,
 } from "lucide-react";
@@ -353,36 +352,18 @@ export default function BookingDetailsPage({
           </div>
           {canPay ? (
             <>
-              <div className="mt-5 rounded-2xl bg-[#FBEED3] px-4 py-3 text-sm">
-                <p className="font-semibold text-burgundy">
-                  Pending - pay after service
-                </p>
-                <p className="mt-0.5 text-muted-warm">
-                  Your event is completed. Please complete payment to download
-                  your invoice.
-                </p>
-              </div>
               <PayNowButton
                 bookingId={booking.id}
-                className="mt-4 w-full py-3.5"
+                className="mt-5 w-full py-3.5"
               >
                 Pay Now · {bdt(booking.totalAmount)}
               </PayNowButton>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-warm">
-                <ShieldCheck className="h-4 w-4 text-burgundy" /> Payment is
-                available because your event is completed.
-              </p>
             </>
           ) : booking.paymentStatus === "paid" ? (
             <div className="mt-5 rounded-2xl bg-green-50 px-4 py-3 text-sm font-semibold text-green-800">
               Payment completed. Thank you!
             </div>
-          ) : (
-            <div className="mt-5 rounded-2xl bg-[#FDF1DE] px-4 py-3 text-sm text-muted-warm">
-              Payment will be available after the catering manager marks this
-              event as Completed.
-            </div>
-          )}
+          ) : null}
           <Button
             variant="outline"
             className="mt-4 w-full"

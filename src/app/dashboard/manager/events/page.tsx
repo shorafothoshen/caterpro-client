@@ -230,14 +230,7 @@ export default function ManagerEventsPage() {
                   paymentStatus={b.paymentStatus}
                 />
               </div>
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-muted-warm">
-                  {b.status === "completed"
-                    ? b.paymentStatus === "paid"
-                      ? "Payment received."
-                      : "Awaiting customer payment."
-                    : "Payment opens after completion."}
-                </p>
+              <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
                 {NEXT[b.status] && (
                   <Button disabled={busyId === b.id} onClick={() => advance(b)}>
                     {NEXT[b.status]!.label} <ArrowRight className="h-4 w-4" />

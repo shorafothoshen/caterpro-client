@@ -130,11 +130,6 @@ export default function AdminBookingsPage() {
           <BookingsTable bookings={filtered} showCustomer showPayNow={false} />
         )}
       </Card>
-      <p className="mt-4 text-sm text-muted-warm">
-        Admins monitor bookings and payments. Only the catering manager changes
-        booking status, and only verified gateway payment marks a booking as
-        Paid.
-      </p>
     </div>
   );
 }

@@ -109,10 +109,6 @@ export default function ManagerPaymentsPage() {
           ) : (
             <PaymentsTable payments={all} />
           )}
-          <p className="px-5 py-4 text-xs text-muted-warm">
-            Managers cannot mark a booking as Paid manually. Payment status
-            changes only after backend gateway verification.
-          </p>
         </Card>
         <Card className="p-6">
           <h2 className="font-heading text-2xl font-semibold">

@@ -47,12 +47,6 @@ const TITLES: Record<string, string> = {
   "/dashboard/admin/categories": "Catering Categories", "/dashboard/admin/bookings": "All Bookings",
   "/dashboard/admin/transactions": "Transactions",
 };
-const SUBTITLES: Record<Role, string> = {
-  customer: "Here's what's happening with your catering bookings.",
-  manager: "Manage your packages, bookings and revenue.",
-  admin: "Platform overview and management",
-};
-
 export function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -187,7 +181,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <button aria-label="Open dashboard menu" onClick={() => setMobileOpen(true)} className="rounded-full p-2 hover:bg-[#F7EAD7] lg:hidden"><Menu className="h-6 w-6" /></button>
             <div className="min-w-0 flex-1">
               <h1 className="truncate font-heading text-[28px] font-semibold leading-tight text-charcoal sm:text-4xl">{title}</h1>
-              {!isBookingDetails && <p className="hidden text-sm text-muted-warm sm:block">{SUBTITLES[role]}</p>}
             </div>
             <div className="relative hidden md:block">
               <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-warm" />

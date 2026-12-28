@@ -47,20 +47,21 @@ export default function PackageDetailsPage({ params }: { params: Promise<{ id: s
     </section>
   );
 
+  const minGuests = Math.max(20, pkg.minGuests);
   const total = pkg.pricePerPerson * guests;
   const menuItems = pkg.menuItems.filter((m) => m.foodCategory === tab);
 
   async function submitBooking(e: FormEvent) {
     e.preventDefault();
     if (!pkg) return;
-    if (guests < pkg.minGuests) { toast({ title: "Guest count too low", description: `This package needs at least ${pkg.minGuests} guests.`, variant: "error" }); return; }
+    if (guests < minGuests) { toast({ title: "Guest count too low", description: `This package needs at least ${minGuests} guests.`, variant: "error" }); return; }
     setSubmitting(true);
     const result = await createBookingRequest({ packageId: pkg.id, guestCount: guests, ...form });
     setSubmitting(false);
     if (!result.ok) {
       // Real server error (or not logged in): keep the modal open so
       // the customer can fix the problem and try again.
-      toast({ title: "Booking request failed", description: result.error, variant: "error" });
+      toast({ title: result.error.includes("already have an active booking") ? "Already ordered" : "Booking request failed", description: result.error, variant: "error" });
       return;
     }
     setBookingOpen(false);
@@ -139,15 +140,15 @@ export default function PackageDetailsPage({ params }: { params: Promise<{ id: s
               <p className="font-heading text-[32px] font-semibold leading-none text-burgundy">{bdt(pkg.pricePerPerson)} <span className="font-sans text-sm font-medium text-muted-warm">/ person</span></p>
               <Badge className="bg-[#FBEED3] text-burgundy">Best Seller</Badge>
             </div>
-            <p className="mt-3 flex items-center gap-2 text-sm text-muted-warm"><Users className="h-4 w-4" /> Minimum {pkg.minGuests} guests</p>
+            <p className="mt-3 flex items-center gap-2 text-sm text-muted-warm"><Users className="h-4 w-4" /> Minimum {minGuests} guests</p>
             <div className="mt-5 border-t border-border-warm pt-5">
               <Label htmlFor="guests">Number of Guests</Label>
               <div className="flex items-center justify-between rounded-2xl border border-border-warm px-2 py-2">
-                <button aria-label="Decrease guests" onClick={() => setGuests((g) => Math.max(1, g - 10))} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F7EAD7] hover:bg-[#FBEED3]"><Minus className="h-4 w-4" /></button>
-                <input id="guests" type="number" min={1} value={guests} onChange={(e) => setGuests(Math.max(1, Number(e.target.value) || 1))} className="w-20 text-center text-lg font-bold outline-none" />
+                <button aria-label="Decrease guests" onClick={() => setGuests((g) => Math.max(20, g - 10))} className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F7EAD7] hover:bg-[#FBEED3]"><Minus className="h-4 w-4" /></button>
+                <input id="guests" type="number" min={20} value={guests} onChange={(e) => setGuests(Math.max(20, Number(e.target.value) || 20))} className="w-20 text-center text-lg font-bold outline-none" />
                 <button aria-label="Increase guests" onClick={() => setGuests((g) => g + 10)} className="flex h-9 w-9 items-center justify-center rounded-full bg-burgundy text-ivory hover:bg-maroon-dark"><Plus className="h-4 w-4" /></button>
               </div>
-              {guests < pkg.minGuests && <p className="mt-2 text-xs font-medium text-red-700">Minimum {pkg.minGuests} guests required for this package.</p>}
+              {guests < minGuests && <p className="mt-2 text-xs font-medium text-red-700">Minimum {minGuests} guests required for this package.</p>}
               <div className="mt-4 flex justify-between text-sm"><span>{bdt(pkg.pricePerPerson)} x {guests} guests</span><span className="font-semibold">{bdt(total)}</span></div>
               <div className="mt-3 flex items-baseline justify-between border-t border-dashed border-border-warm pt-3">
                 <span className="font-heading text-xl">Total</span>
@@ -184,7 +185,7 @@ export default function PackageDetailsPage({ params }: { params: Promise<{ id: s
         <form onSubmit={submitBooking} className="mt-5 space-y-4">
           <div><Label htmlFor="eventDate">Event Date</Label><Input id="eventDate" type="date" required value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} /></div>
           <div><Label htmlFor="location">Event Location</Label><Input id="location" required value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="Venue name and area, e.g. Dhanmondi Convention Hall" /></div>
-          <div><Label htmlFor="modalGuests">Number of Guests</Label><Input id="modalGuests" type="number" min={pkg.minGuests} required value={guests} onChange={(e) => setGuests(Math.max(1, Number(e.target.value) || 1))} /></div>
+          <div><Label htmlFor="modalGuests">Number of Guests</Label><Input id="modalGuests" type="number" min={minGuests} required value={guests} onChange={(e) => setGuests(Math.max(20, Number(e.target.value) || 20))} /></div>
           <div><Label htmlFor="instructions">Special Instructions</Label><Textarea id="instructions" rows={3} value={form.specialInstructions} onChange={(e) => setForm({ ...form, specialInstructions: e.target.value })} placeholder="Spice level, seating, vegetarian options..." /></div>
           <Button type="submit" disabled={submitting} className="w-full py-3">{submitting ? "Sending request..." : "Submit Booking Request"}</Button>
         </form>

@@ -109,7 +109,7 @@ export function PackagesContent() {
       <p className="mt-2 rounded-xl bg-[#FBEED3] px-3 py-2 text-center text-sm font-semibold text-burgundy">{bdt(300)} - {bdt(maxPrice)} <span className="block text-xs font-medium text-muted-warm">per person</span></p>
       <h3 className="mt-6 text-sm font-bold">Minimum Guests</h3>
       <Select value={minGuests} onChange={(e) => setMinGuests(Number(e.target.value))} className="mt-2" aria-label="Guest count">
-        <option value={0}>Any number</option><option value={30}>Up to 30 guests</option><option value={50}>Up to 50 guests</option>
+        <option value={0}>Any number</option><option value={20}>Up to 20 guests</option><option value={30}>Up to 30 guests</option><option value={50}>Up to 50 guests</option>
         <option value={100}>Up to 100 guests</option><option value={200}>Up to 200 guests</option>
       </Select>
       <button onClick={clearFilters} className="mt-6 w-full text-center text-sm font-semibold text-burgundy underline underline-offset-4 hover:text-maroon-dark">Clear all filters</button>
