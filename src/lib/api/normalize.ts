@@ -178,10 +178,10 @@ export function normalizeAdminUser(raw: Record<string, unknown>): AdminUser | nu
     phone: String(raw.phone ?? ""),
     role,
     businessName: raw.businessName ? String(raw.businessName) : undefined,
-    location: String(raw.address ?? ""),
+    location: String(raw.location ?? raw.address ?? ""),
     isActive: raw.isActive !== false,
     joined: joinedRaw ? joinedRaw.slice(0, 10) : "",
-    totalBookings: null,
+    totalBookings: Number(raw.totalBookings ?? 0) || 0,
   };
 }
 

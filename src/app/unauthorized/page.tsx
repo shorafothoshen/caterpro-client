@@ -1,5 +1,8 @@
+"use client";
 import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
+import { useSession } from "@/lib/auth-client";
+import { dashboardPathForRole } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ClocheLogo } from "@/components/layout/cloche-logo";
 import { Navbar } from "@/components/layout/navbar";
@@ -7,6 +10,8 @@ import { Footer } from "@/components/layout/footer";
 import { AiAssistant } from "@/components/ai/ai-assistant";
 
 export default function UnauthorizedPage() {
+  const { data: session } = useSession();
+  const role = (session?.user as { role?: unknown } | undefined)?.role;
   return (
     <div className="flex min-h-screen flex-col bg-ivory">
       <Navbar />
@@ -21,13 +26,20 @@ export default function UnauthorizedPage() {
           You do not have access to this page
         </h1>
         <p className="mt-4 max-w-md leading-7 text-muted-warm">
-          This area is reserved for a different CaterPro role. Sign in with the
-          right account, or go back to explore catering packages.
+          {session?.user
+            ? "This area is reserved for a different CaterPro role. Go back to your own dashboard, or explore catering packages."
+            : "This area is reserved for a different CaterPro role. Sign in with the right account, or go back to explore catering packages."}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/login">
-            <Button className="px-8 py-3.5">Sign In</Button>
-          </Link>
+          {session?.user ? (
+            <Link href={dashboardPathForRole(role)}>
+              <Button className="px-8 py-3.5">Go to My Dashboard</Button>
+            </Link>
+          ) : (
+            <Link href="/login">
+              <Button className="px-8 py-3.5">Sign In</Button>
+            </Link>
+          )}
           <Link href="/">
             <Button variant="outline" className="px-8 py-3.5">
               Back to Home

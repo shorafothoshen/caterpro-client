@@ -42,7 +42,7 @@ export function Navbar() {
               {menuOpen && (
                 <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-2xl border border-border-warm bg-white shadow-xl">
                   <Link href={`/dashboard/${role}`} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm font-medium hover:bg-ivory"><LayoutDashboard className="h-4 w-4 text-burgundy" /> Dashboard</Link>
-                  <button onClick={async () => { setMenuOpen(false); await signOut().catch(() => {}); router.push("/login"); }} className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-medium hover:bg-ivory"><LogOut className="h-4 w-4 text-burgundy" /> Logout</button>
+                  <button onClick={async () => { setMenuOpen(false); await signOut().catch(() => {}); router.refresh(); router.replace("/login"); }} className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-medium hover:bg-ivory"><LogOut className="h-4 w-4 text-burgundy" /> Logout</button>
                 </div>
               )}
             </div>

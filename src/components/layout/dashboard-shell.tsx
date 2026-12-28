@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Bell, CalendarCheck2, CalendarClock, Compass, CreditCard, LayoutDashboard, LogOut, Menu, Package, Search, Sparkles, Tags, UserRound, Users, UtensilsCrossed, Wallet, type LucideIcon } from "lucide-react";
-import { signOut, useSession } from "@/lib/auth-client";
+import { authClient, signOut, useSession } from "@/lib/auth-client";
 import { loadManagerBookings } from "@/lib/api/bookings";
 import { cn, dashboardPathForRole } from "@/lib/utils";
 import { ClocheLogo } from "@/components/layout/cloche-logo";
@@ -78,20 +78,43 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const displayName = session?.user?.name ?? "";
   const displayEmail = session?.user?.email ?? "";
 
-  useEffect(() => {
-    if (!isPending && !session?.user) router.replace("/login");
-  }, [isPending, session, router]);
-
-  // Role guard: a signed-in account that opens another role's
-  // dashboard section is sent to its own dashboard. This also covers
-  // the Google callback, which lands on /dashboard/customer before the
-  // role is known.
+  // Session + role guard. The session is re-fetched bypassing the
+  // cookie cache before any redirect: a stale cached session (for
+  // example right after sign-up, login, or switching accounts) used
+  // to bounce the first dashboard visit back to login, and could
+  // also show another role's dashboard shell. A signed-in account
+  // that opens another role's section goes to /unauthorized, except
+  // the Google callback landing on /dashboard/customer, which is
+  // moved to the account's own dashboard.
   const sessionRole = (session?.user as { role?: unknown } | undefined)?.role;
+  const sessionUserId = session?.user?.id;
   useEffect(() => {
-    if (isPending || !session?.user) return;
-    const ownRole = sessionRole === "admin" || sessionRole === "manager" ? sessionRole : "customer";
-    if (ownRole !== role) router.replace(dashboardPathForRole(ownRole));
-  }, [isPending, session, sessionRole, role, router]);
+    if (isPending) return;
+    let active = true;
+    authClient
+      .getSession({ query: { disableCookieCache: true } })
+      .catch(() => null)
+      .then((fresh) => {
+        if (!active) return;
+        const user = fresh?.data?.user ?? session?.user;
+        if (!user) {
+          router.replace("/login");
+          return;
+        }
+        const freshRole = (user as { role?: unknown }).role;
+        const ownRole = freshRole === "admin" || freshRole === "manager" ? freshRole : "customer";
+        if (ownRole === role) return;
+        if (role === "customer" && pathname === "/dashboard/customer") {
+          router.replace(dashboardPathForRole(ownRole));
+        } else {
+          router.replace("/unauthorized");
+        }
+      });
+    return () => { active = false; };
+    // sessionUserId covers account switches; pathname is read for the
+    // Google landing check only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPending, sessionUserId, role, router]);
 
   const searchParams = useSearchParams();
   const search = searchParams.toString() ? `?${searchParams.toString()}` : "";
@@ -100,6 +123,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     return <div className="flex min-h-screen items-center justify-center bg-ivory"><p className="font-heading text-2xl text-burgundy">Loading your dashboard...</p></div>;
   }
   if (!session?.user) return null;
+  const ownRole = sessionRole === "admin" || sessionRole === "manager" ? sessionRole : "customer";
+  if (ownRole !== role) {
+    return <div className="flex min-h-screen items-center justify-center bg-ivory"><p className="font-heading text-2xl text-burgundy">Loading your dashboard...</p></div>;
+  }
 
   const sidebar = (
     <div className="flex h-full flex-col bg-burgundy text-ivory">
@@ -136,7 +163,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </div>
       )}
       <div className="border-t border-ivory/15 px-4 py-4">
-        <button onClick={async () => { await signOut().catch(() => {}); router.push("/login"); }} className="flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 font-medium text-ivory/85 hover:bg-white/10"><LogOut className="h-5 w-5" /> Logout</button>
+        <button onClick={async () => { await signOut().catch(() => {}); router.refresh(); router.replace("/login"); }} className="flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 font-medium text-ivory/85 hover:bg-white/10"><LogOut className="h-5 w-5" /> Logout</button>
         <div className="mt-3 flex items-center gap-3 px-4">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-saffron font-heading text-lg font-semibold text-maroon-dark">{displayName.charAt(0)}</span>
           <div className="min-w-0"><p className="truncate text-sm font-semibold">{displayName}</p><p className="truncate text-xs text-ivory/65">{displayEmail}</p></div>

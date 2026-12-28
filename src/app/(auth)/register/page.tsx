@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
-import { signIn, signUp } from "@/lib/auth-client";
+import { authClient, signIn, signUp } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,8 +76,14 @@ export default function RegisterPage() {
         description: "Welcome to CaterPro. You are registered as a Customer.",
         variant: "success",
       });
-      router.push("/dashboard/customer");
+      // Fresh session before redirecting, same one-click fix as login:
+      // a stale cookie-cached session made the dashboard guard bounce
+      // the first attempt back to the login page.
+      await authClient
+        .getSession({ query: { disableCookieCache: true } })
+        .catch(() => null);
       router.refresh();
+      router.replace("/dashboard/customer");
     } catch {
       toast({
         title: "Server not reachable",

@@ -5,8 +5,8 @@ import { useToast } from "@/components/ui/use-toast";
 
 /**
  * Pay Now - starts Stripe Checkout through this app's own route
- * (POST /api/payment/checkout). The amount is decided on the server
- * from the backend booking, never here.
+ * (POST /api/checkout_sessions). The amount is dynamic and decided
+ * on the server from the backend booking, never here.
  */
 export function PayNowButton({
   bookingId,
@@ -24,7 +24,7 @@ export function PayNowButton({
     if (loading) return;
     setLoading(true);
     try {
-      const res = await fetch("/api/payment/checkout", {
+      const res = await fetch("/api/checkout_sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ bookingId }),

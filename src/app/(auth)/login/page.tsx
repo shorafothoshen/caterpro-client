@@ -41,13 +41,17 @@ export default function LoginPage() {
         variant: "success",
       });
       // Land on the dashboard for the account role, not always customer.
-      let role: unknown = (data?.user as { role?: unknown } | undefined)?.role;
-      if (!role) {
-        const session = await authClient.getSession().catch(() => null);
-        role = (session?.data?.user as { role?: unknown } | undefined)?.role;
-      }
-      router.push(dashboardPathForRole(role));
+      // Fetch a fresh session bypassing the cookie cache first: with a
+      // stale cached session the dashboard guard used to bounce the
+      // first click back to login, so signing in needed a second click.
+      const session = await authClient
+        .getSession({ query: { disableCookieCache: true } })
+        .catch(() => null);
+      const role: unknown =
+        (session?.data?.user as { role?: unknown } | undefined)?.role ??
+        (data?.user as { role?: unknown } | undefined)?.role;
       router.refresh();
+      router.replace(dashboardPathForRole(role));
     } catch {
       toast({
         title: "Server not reachable",
