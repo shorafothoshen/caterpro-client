@@ -21,6 +21,8 @@ import { MonthlyBarChart } from "@/components/dashboard/monthly-bar-chart";
 import { useToast } from "@/components/ui/use-toast";
 import type { Booking, BookingStatus } from "@/lib/types/bookings";
 import type { Payment } from "@/lib/types/payments";
+import { TableScroll } from "@/components/dashboard/table-scroll";
+import { TruncatedText } from "@/components/dashboard/truncated-text";
 
 export default function ManagerDashboardPage() {
   const { toast } = useToast();
@@ -111,7 +113,7 @@ export default function ManagerDashboardPage() {
       <div className="grid items-start gap-6 xl:grid-cols-[1.9fr_1fr]">
         <Card className="overflow-hidden">
           <div className="flex items-center justify-between px-5 pb-2 pt-5"><h2 className="font-heading text-2xl font-semibold">New Booking Requests</h2><ViewAllLink href="/dashboard/manager/bookings" /></div>
-          <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
+          <TableScroll label="New booking requests table"><table className="w-full min-w-[760px] text-left text-sm">
             <thead><tr className="border-b border-border-warm bg-ivory/70 text-xs font-bold tracking-wide text-muted-warm">
               <th className="px-5 py-3.5">CUSTOMER</th><th className="px-3 py-3.5">EVENT TYPE</th><th className="px-3 py-3.5">DATE</th>
               <th className="px-3 py-3.5">GUESTS</th><th className="px-3 py-3.5">AMOUNT</th><th className="px-5 py-3.5">ACTION</th></tr></thead>
@@ -120,8 +122,8 @@ export default function ManagerDashboardPage() {
                 <tr key={b.id} className="border-b border-border-warm/70 last:border-0 hover:bg-ivory/60">
                   <td className="px-5 py-4"><div className="flex items-center gap-3">
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-burgundy font-heading font-semibold text-ivory">{(b.customerName || "C").split(" ").map((w) => w[0]).join("")}</span>
-                    <div><p className="font-semibold">{b.customerName}</p><p className="text-xs text-muted-warm">{b.customerEmail}</p></div></div></td>
-                  <td className="px-3 py-4"><p className="font-medium">{b.eventType}</p><p className="text-xs text-muted-warm">{b.packageName}</p></td>
+                    <div className="min-w-0"><TruncatedText text={b.customerName} className="font-semibold" /><TruncatedText text={b.customerEmail} className="text-xs text-muted-warm" /></div></div></td>
+                  <td className="px-3 py-4"><TruncatedText text={b.eventType} className="font-medium" /><TruncatedText text={b.packageName} className="text-xs text-muted-warm" /></td>
                   <td className="whitespace-nowrap px-3 py-4">{fmtDate(b.eventDate)}</td>
                   <td className="whitespace-nowrap px-3 py-4"><span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4 text-muted-warm" />{b.guestCount} guests</span></td>
                   <td className="whitespace-nowrap px-3 py-4 font-semibold">{bdt(b.totalAmount)}</td>
@@ -133,7 +135,7 @@ export default function ManagerDashboardPage() {
               ))}
               {loading && <tr><td colSpan={6} className="px-5 py-6"><div className="space-y-3"><Skeleton className="h-10 w-full rounded-2xl" /><Skeleton className="h-10 w-full rounded-2xl" /><Skeleton className="h-10 w-2/3 rounded-2xl" /></div></td></tr>}
               {!loading && requests.length === 0 && <tr><td colSpan={6} className="px-5 py-12 text-center text-muted-warm">{error ? "Booking requests could not be loaded - please retry above." : "No new booking requests yet. You are all caught up."}</td></tr>}
-            </tbody></table></div>
+            </tbody></table></TableScroll>
         </Card>
         <div className="space-y-6">
           <Card className="p-6">
@@ -151,7 +153,7 @@ export default function ManagerDashboardPage() {
                     <strong className="font-heading text-lg leading-none">{d.getDate()}</strong>
                     <span className="text-[10px] font-bold tracking-wider">{d.toLocaleString("en", { month: "short" }).toUpperCase()}</span>
                   </span>
-                  <div className="min-w-0 flex-1"><p className="truncate font-semibold">{b.packageName}</p>
+                  <div className="min-w-0 flex-1"><TruncatedText text={b.packageName} className="max-w-full font-semibold" />
                     <p className="flex items-center gap-2 text-xs text-muted-warm"><span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{b.location.split(",")[0]}</span><span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{b.guestCount} guests</span></p></div>
                   <Badge className={cn("bg-[#FBEED3] text-burgundy")}>{b.eventType}</Badge>
                 </li>;

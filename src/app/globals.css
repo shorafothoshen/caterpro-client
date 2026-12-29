@@ -113,3 +113,35 @@ input[type="range"] { accent-color: var(--burgundy); }
     @apply bg-background text-foreground;
   }
 }
+
+/* Dashboard tables: thin modern horizontal scrollbar. It only appears
+   when the table is wider than its container, stays quiet until hover
+   or keyboard focus, and never causes page-level horizontal scroll. */
+.dashboard-table-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  outline: none;
+}
+.dashboard-table-scroll:hover,
+.dashboard-table-scroll:focus-within,
+.dashboard-table-scroll:focus-visible {
+  scrollbar-color: var(--burgundy) transparent;
+}
+.dashboard-table-scroll:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--saffron);
+}
+.dashboard-table-scroll::-webkit-scrollbar { height: 6px; }
+.dashboard-table-scroll::-webkit-scrollbar-track { background: transparent; }
+.dashboard-table-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+.dashboard-table-scroll:hover::-webkit-scrollbar-thumb,
+.dashboard-table-scroll:focus-within::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, var(--burgundy), var(--saffron));
+}

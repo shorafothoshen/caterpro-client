@@ -10,7 +10,7 @@ export function PackageCard({ pkg }: { pkg: CateringPackage }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-border-warm bg-white shadow-[0_10px_35px_rgba(69,19,28,0.06)] transition hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(69,19,28,0.12)]">
       <div className="relative">
-        <Image src={pkg.image} alt={pkg.name} width={800} height={520} className="arch-top h-52 w-full object-cover" />
+        <Image src={pkg.image} alt={pkg.name} width={800} height={520} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="arch-top h-52 w-full object-cover" />
         <Badge className="absolute bottom-3 left-4 bg-saffron font-bold text-maroon-dark">{pkg.category}</Badge>
       </div>
       <div className="flex flex-1 flex-col p-5">

@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TableScroll } from "@/components/dashboard/table-scroll";
+import { TruncatedText } from "@/components/dashboard/truncated-text";
 import { useToast } from "@/components/ui/use-toast";
 import type { AdminUser, Role } from "@/lib/types/users";
 
@@ -70,7 +72,7 @@ export function AdminUsers({ role }: { role: "manager" | "customer" }) {
       {error && <div className="mt-5 flex flex-wrap items-center gap-3"><div className="flex-1"><DataNotice message={error} /></div><Button variant="outline" onClick={() => window.location.reload()}>Retry</Button></div>}
       <Card className="mt-5 overflow-hidden">
         <h2 className="px-5 pb-2 pt-5 font-heading text-2xl font-semibold">{role === "manager" ? "Catering Managers" : "Customers"} <span className="text-base font-normal text-muted-warm">({filtered.length})</span></h2>
-        <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-left text-sm">
+        <TableScroll label="Users table"><table className="w-full min-w-[860px] text-left text-sm">
           <thead><tr className="border-b border-border-warm bg-ivory/70 text-xs font-bold tracking-wide text-muted-warm">
             <th className="px-5 py-3.5">{role === "manager" ? "MANAGER / BUSINESS" : "CUSTOMER"}</th><th className="px-3 py-3.5">CONTACT</th>
             <th className="px-3 py-3.5">LOCATION</th><th className="px-3 py-3.5">BOOKINGS</th><th className="px-3 py-3.5">STATUS</th>
@@ -80,9 +82,9 @@ export function AdminUsers({ role }: { role: "manager" | "customer" }) {
               <tr key={u.id} className="border-b border-border-warm/70 last:border-0 hover:bg-ivory/60">
                 <td className="px-5 py-4"><div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 items-center justify-center rounded-full bg-burgundy font-heading font-semibold text-ivory">{u.name.charAt(0)}</span>
-                  <div><p className="font-semibold">{u.name}</p><p className="text-xs text-muted-warm">{u.businessName ?? (u.joined ? `Joined ${u.joined}` : "CaterPro account")}</p></div></div></td>
-                <td className="px-3 py-4"><p>{u.email}</p><p className="text-xs text-muted-warm">{u.phone || "-"}</p></td>
-                <td className="px-3 py-4">{u.location || "-"}</td>
+                  <div className="min-w-0"><TruncatedText text={u.name} className="font-semibold" /><TruncatedText text={u.businessName ?? (u.joined ? `Joined ${u.joined}` : "CaterPro account")} className="text-xs text-muted-warm" /></div></div></td>
+                <td className="px-3 py-4"><TruncatedText text={u.email} className="max-w-[240px]" /><TruncatedText text={u.phone || "-"} className="text-xs text-muted-warm" /></td>
+                <td className="px-3 py-4"><TruncatedText text={u.location || "-"} className="max-w-[180px]" /></td>
                 <td className="px-3 py-4 font-semibold">{u.totalBookings ?? "-"}</td>
                 <td className="px-3 py-4"><Badge className={u.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}>{u.isActive ? "Active" : "Deactivated"}</Badge></td>
                 <td className="px-3 py-4">
@@ -98,7 +100,7 @@ export function AdminUsers({ role }: { role: "manager" | "customer" }) {
               <tr key={i} className="border-b border-border-warm/70 last:border-0"><td colSpan={7} className="px-5 py-4"><Skeleton className="h-10 w-full" /></td></tr>
             ))}
             {users !== null && filtered.length === 0 && !error && <tr><td colSpan={7} className="px-5 py-12 text-center text-muted-warm">{search ? `No ${role}s match your search.` : `No ${role}s yet. Accounts will appear here once they register.`}</td></tr>}
-          </tbody></table></div>
+          </tbody></table></TableScroll>
       </Card>
 
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Authorize catering manager">

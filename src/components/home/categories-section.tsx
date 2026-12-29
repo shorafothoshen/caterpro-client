@@ -21,20 +21,20 @@ export function CategoriesSection({ categories }: { categories: Category[] }) {
             No categories yet. Categories added by the admin will appear here.
           </p>
         )}
-        <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+        <div className="mt-12 grid auto-rows-fr grid-cols-2 items-stretch gap-4 md:grid-cols-3 xl:grid-cols-5">
           {categories.map((c, i) => (
-            <motion.div key={c.id} {...fadeUp} transition={{ duration: 0.5, delay: i * 0.07 }}>
+            <motion.div key={c.id} {...fadeUp} transition={{ duration: 0.5, delay: i * 0.07 }} className="h-full">
               <Link
                 href={`/packages?category=${c.name}`}
-                className="group block overflow-hidden rounded-3xl border border-border-warm bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border-warm bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
               >
-                <Image src={c.image} alt={`${c.name} catering`} width={600} height={700} className="arch-top h-56 w-full object-cover transition duration-500 group-hover:scale-105 sm:h-64" />
-                <div className="flex items-center justify-between p-4">
-                  <div>
-                    <h3 className="font-heading text-xl font-semibold">{c.name}</h3>
+                <Image src={c.image} alt={`${c.name} catering`} width={600} height={700} sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 20vw" className="arch-top h-56 w-full shrink-0 object-cover transition duration-500 group-hover:scale-105 sm:h-64" />
+                <div className="flex min-h-26 flex-1 items-center justify-between gap-2 p-4">
+                  <div className="min-w-0">
+                    <h3 className="line-clamp-2 min-h-14 font-heading text-xl leading-7 font-semibold">{c.name}</h3>
                     <p className="text-xs text-muted-warm">{c.packageCount} packages</p>
                   </div>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-border-warm text-burgundy transition group-hover:bg-burgundy group-hover:text-ivory">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border-warm text-burgundy transition group-hover:bg-burgundy group-hover:text-ivory">
                     <ArrowRight className="h-4 w-4" />
                   </span>
                 </div>

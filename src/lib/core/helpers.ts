@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { authFetch, getSession, protectedMutation } from "@/lib/core/server";
 import type { LoadResult, MutationResult } from "@/lib/types/api";
 
@@ -40,10 +41,16 @@ export async function publicFetch<T>(api: string, init: RequestInit = {}): Promi
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
+    const isGet = !init.method || init.method === "GET";
     const res = await fetch(api, {
       ...init,
       signal: controller.signal,
-      cache: "no-store",
+      // Public GET data (packages, categories, home) is cached for
+      // 60 seconds so repeat visits do not wait on the server and
+      // MongoDB every time. Mutations clear the tag (see actions).
+      ...(isGet
+        ? { next: { revalidate: 60, tags: ["caterpro-public"] } }
+        : { cache: "no-store" as const }),
       headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
     });
     clearTimeout(timer);
@@ -100,6 +107,8 @@ export async function authedMutation<T>(
     result = { kind: "network-error" };
   }
   if (result.kind === "ok") {
+    // Fresh public data after any change (package, category, booking).
+    try { revalidateTag("caterpro-public", "max"); } catch { /* outside request scope */ }
     return { ok: true, data: normalize ? normalize(result.data) : (result.data as T) };
   }
   if (result.kind === "http-error") return { ok: false, error: result.message };

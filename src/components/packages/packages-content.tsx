@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
 import { fetchPackagesPage } from "@/lib/api/packages";
@@ -17,12 +17,24 @@ import type { CateringPackage } from "@/lib/types/packages";
 
 const PAGE_SIZE = 6;
 
-export function PackagesContent() {
+export function PackagesContent({
+  initialItems = null,
+  initialTotal = 0,
+  initialTotalPages = 1,
+  initialCategoryNames = [],
+}: {
+  initialItems?: CateringPackage[] | null;
+  initialTotal?: number;
+  initialTotalPages?: number;
+  initialCategoryNames?: string[];
+}) {
   const params = useSearchParams();
-  const [pageItems, setPageItems] = useState<CateringPackage[] | null>(null);
-  const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
-  const [categoryNames, setCategoryNames] = useState<string[]>([]);
+  const [pageItems, setPageItems] = useState<CateringPackage[] | null>(initialItems);
+  const [total, setTotal] = useState(initialTotal);
+  const [totalPages, setTotalPages] = useState(initialTotalPages);
+  const [categoryNames, setCategoryNames] = useState<string[]>(initialCategoryNames);
+  // Server already sent the first page - do not refetch it on mount.
+  const skipFirstFetch = useRef(initialItems !== null && !params.get("category"));
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string[]>(() => {
     const c = params.get("category");
@@ -37,7 +49,10 @@ export function PackagesContent() {
 
   // Category filter options come from the API.
   useEffect(() => {
-    loadCategoryNames().then(setCategoryNames).catch(() => {});
+    if (!initialCategoryNames.length) {
+      loadCategoryNames().then(setCategoryNames).catch(() => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Any filter change goes back to page 1 (adjusting state during
   // render, as React recommends instead of an effect).
@@ -54,6 +69,10 @@ export function PackagesContent() {
   // Loading shows the skeleton; an empty server page shows the empty
   // state; only a failed request shows a soft error with retry.
   useEffect(() => {
+    if (skipFirstFetch.current) {
+      skipFirstFetch.current = false;
+      return;
+    }
     let active = true;
     const timer = setTimeout(() => {
       setPageItems(null);
@@ -109,7 +128,7 @@ export function PackagesContent() {
       <p className="mt-2 rounded-xl bg-[#FBEED3] px-3 py-2 text-center text-sm font-semibold text-burgundy">{bdt(300)} - {bdt(maxPrice)} <span className="block text-xs font-medium text-muted-warm">per person</span></p>
       <h3 className="mt-6 text-sm font-bold">Minimum Guests</h3>
       <Select value={minGuests} onChange={(e) => setMinGuests(Number(e.target.value))} className="mt-2" aria-label="Guest count">
-        <option value={0}>Any number</option><option value={20}>Up to 20 guests</option><option value={30}>Up to 30 guests</option><option value={50}>Up to 50 guests</option>
+        <option value={0}>Any number</option><option value={30}>Up to 30 guests</option><option value={50}>Up to 50 guests</option>
         <option value={100}>Up to 100 guests</option><option value={200}>Up to 200 guests</option>
       </Select>
       <button onClick={clearFilters} className="mt-6 w-full text-center text-sm font-semibold text-burgundy underline underline-offset-4 hover:text-maroon-dark">Clear all filters</button>

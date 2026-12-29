@@ -22,6 +22,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { useToast } from "@/components/ui/use-toast";
 import type { CateringPackage, FoodCategory, MenuItem } from "@/lib/types/packages";
+import { TableScroll } from "@/components/dashboard/table-scroll";
+import { TruncatedText } from "@/components/dashboard/truncated-text";
 
 const FOOD_CATEGORIES: FoodCategory[] = [
   "Appetizer",
@@ -44,7 +46,7 @@ const emptyDraft = (category = ""): Draft => ({
   category,
   image: "",
   pricePerPerson: 500,
-  minGuests: 20,
+  minGuests: 50,
   menuItems: [{ name: "", description: "", foodCategory: "Main Course" }],
 });
 
@@ -316,7 +318,7 @@ export default function ManagerPackagesPage() {
           <Input
             required
             type="number"
-            min={20}
+            min={1}
             value={draft.minGuests}
             onChange={(e) =>
               setDraft({ ...draft, minGuests: Number(e.target.value) })
@@ -460,7 +462,7 @@ export default function ManagerPackagesPage() {
             ({filtered.length})
           </span>
         </h2>
-        <div className="overflow-x-auto">
+        <TableScroll label="My packages table">
           <table className="w-full min-w-[820px] text-left text-sm">
             <thead>
               <tr className="border-b border-border-warm bg-ivory/70 text-xs font-bold tracking-wide text-muted-warm">
@@ -489,7 +491,7 @@ export default function ManagerPackagesPage() {
                         className="h-14 w-[72px] shrink-0 rounded-2xl object-cover"
                       />
                       <div>
-                        <p className="font-semibold">{p.name}</p>
+                        <TruncatedText text={p.name} className="font-semibold" />
                         <p className="text-xs text-muted-warm">
                           {p.totalBookings} bookings · {p.rating.toFixed(1)}{" "}
                           rating
@@ -559,7 +561,7 @@ export default function ManagerPackagesPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
         {packages === null ? (
           <div className="space-y-3 p-5">
             <Skeleton className="h-14 w-full rounded-2xl" />

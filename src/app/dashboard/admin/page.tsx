@@ -20,6 +20,7 @@ import { DataNotice } from "@/components/ui/data-notice";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { ViewAllLink } from "@/components/ui/view-all-link";
 import { PaymentsTable } from "@/components/dashboard/payments-table";
+import { TruncatedText } from "@/components/dashboard/truncated-text";
 import { BookingStatusDonut } from "@/components/dashboard/booking-status-donut";
 import { MonthlyBarChart } from "@/components/dashboard/monthly-bar-chart";
 import type { AdminStats } from "@/lib/types/home";
@@ -217,7 +218,7 @@ export default function AdminDashboardPage() {
                     className="h-12 w-14 shrink-0 rounded-xl object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{p.name}</p>
+                    <TruncatedText text={p.name} className="max-w-full text-sm font-semibold" />
                     <p className="text-xs text-muted-warm">
                       {p.category} · {p.totalBookings} bookings
                     </p>

@@ -14,6 +14,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import type { CateringPackage } from "@/lib/types/packages";
+import { TableScroll } from "@/components/dashboard/table-scroll";
+import { TruncatedText } from "@/components/dashboard/truncated-text";
 
 export default function AdminPackagesPage() {
   const { toast } = useToast();
@@ -144,7 +146,7 @@ export default function AdminPackagesPage() {
             ({filtered.length})
           </span>
         </h2>
-        <div className="overflow-x-auto">
+        <TableScroll label="All catering packages table">
           <table className="w-full min-w-[920px] text-left text-sm">
             <thead>
               <tr className="border-b border-border-warm bg-ivory/70 text-xs font-bold tracking-wide text-muted-warm">
@@ -175,9 +177,9 @@ export default function AdminPackagesPage() {
                       <div>
                         <Link
                           href={`/packages/${p.id}`}
-                          className="font-semibold hover:text-burgundy hover:underline"
+                          className="block font-semibold hover:text-burgundy hover:underline"
                         >
-                          {p.name}
+                          <TruncatedText text={p.name} />
                         </Link>
                         <p className="text-xs text-muted-warm">
                           {p.menuItems.length} menu items · min {p.minGuests}{" "}
@@ -187,8 +189,8 @@ export default function AdminPackagesPage() {
                     </div>
                   </td>
                   <td className="px-3 py-4">
-                    <p className="font-medium">{p.businessName}</p>
-                    <p className="text-xs text-muted-warm">{p.managerName}</p>
+                    <TruncatedText text={p.businessName} className="font-medium" />
+                    <TruncatedText text={p.managerName} className="text-xs text-muted-warm" />
                   </td>
                   <td className="px-3 py-4">
                     <Badge className="bg-[#FBEED3] text-burgundy">
@@ -255,7 +257,7 @@ export default function AdminPackagesPage() {
               )}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       </Card>
       <ConfirmDialog
         open={Boolean(deleting)}

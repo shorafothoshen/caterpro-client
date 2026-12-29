@@ -1,4 +1,5 @@
 "use server";
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/lib/auth";
@@ -7,7 +8,7 @@ import { getAuth } from "@/lib/auth";
 // CaterPro difference: the Express backend verifies a BetterAuth JWT
 // (JWKS), so getToken returns the JWT, not the session token.
 
-export const getSession = async () => {
+export const getSession = cache(async () => {
   try {
     const session = await getAuth().api.getSession({
       headers: await headers(),
@@ -17,7 +18,7 @@ export const getSession = async () => {
     // Auth env missing or session invalid - treat as no session.
     return null;
   }
-};
+});
 
 export const getToken = async () => {
   const session = await getSession();

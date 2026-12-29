@@ -4,10 +4,54 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { admin } from "better-auth/plugins";
 
+function cleanUrl(value: string | undefined) {
+  return value?.trim().replace(/\/+$/, "") || undefined;
+}
+
+function resolveAppUrl() {
+  const candidates = [
+    cleanUrl(process.env.BETTER_AUTH_URL),
+    cleanUrl(process.env.NEXT_PUBLIC_APP_URL),
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+  ];
+
+  const usable = candidates.find(
+    (url) =>
+      url &&
+      !(
+        process.env.NODE_ENV === "production" &&
+        /localhost|127\.0\.0\.1/.test(url)
+      )
+  );
+  if (usable) return usable;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "BETTER_AUTH_URL is not set. Set it in the deployment env to the live site URL."
+    );
+  }
+  return "http://localhost:3000";
+}
+
+const globalForMongo = globalThis as typeof globalThis & {
+  caterproMongoClient?: MongoClient;
+};
+
+function getMongoClient(uri: string) {
+  if (!globalForMongo.caterproMongoClient) {
+    globalForMongo.caterproMongoClient = new MongoClient(uri, {
+      maxPoolSize: 10,
+      minPoolSize: 0,
+      serverSelectionTimeoutMS: 10000,
+      retryWrites: true,
+    });
+  }
+  return globalForMongo.caterproMongoClient;
+}
+
 function createAuth() {
-  // Lazy init: importing this file must not crash the build when env
-  // vars are missing. A clear error is thrown only when an auth
-  // or payment route is actually hit without the env set.
   const uri = process.env.MONGODB_DATABASE_URI ?? process.env.MONGODB_URI;
   if (!uri) {
     throw new Error(
@@ -19,16 +63,25 @@ function createAuth() {
       "BETTER_AUTH_SECRET is not set. Set it in the client .env file as a long random secret."
     );
   }
-  const client = new MongoClient(uri);
+  const client = getMongoClient(uri);
+  const appUrl = resolveAppUrl();
   const db = client.db("CaterPro");
   return betterAuth({
     secret: process.env.BETTER_AUTH_SECRET,
-    baseURL: process.env.BETTER_AUTH_URL,
-    trustedOrigins: [
-      process.env.BETTER_AUTH_URL,
-      process.env.NEXT_PUBLIC_APP_URL,
-      "http://localhost:3000",
-    ].filter((origin): origin is string => Boolean(origin)),
+    baseURL: appUrl,
+    trustedOrigins: Array.from(
+      new Set(
+        [
+          appUrl,
+          cleanUrl(process.env.BETTER_AUTH_URL),
+          cleanUrl(process.env.NEXT_PUBLIC_APP_URL),
+          process.env.VERCEL_URL
+            ? `https://${process.env.VERCEL_URL}`
+            : undefined,
+          "http://localhost:3000",
+        ].filter((origin): origin is string => Boolean(origin))
+      )
+    ),
     advanced: {
       cookies: {
         session_data: {
@@ -43,10 +96,12 @@ function createAuth() {
       },
     },
     session: {
+      expiresIn: 60 * 60 * 24 * 7, // 7 days
+      updateAge: 60 * 60 * 24, // refresh session once a day
       cookieCache: {
         enabled: true,
         strategy: "jwt",
-        maxAge: 5 * 24 * 60 * 60,
+        maxAge: 5 * 60,
       },
     },
     emailAndPassword: {
@@ -108,7 +163,7 @@ function createAuth() {
         sessionCookieCache: true,
         jwks: { keyPairConfig: { alg: "RS256" } },
         jwt: {
-          issuer: (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/+$/, ""),
+          issuer: appUrl,
           audience: "caterpro-api",
           expirationTime: "15m",
           definePayload: ({ user }) => ({

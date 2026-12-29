@@ -10,7 +10,7 @@ const BASE_URL = getApiBaseUrl();
 // packages related apis
 
 export const loadPackages = async (): Promise<LoadResult<CateringPackage[]>> => {
-  const result = await publicFetch<unknown>(`${BASE_URL}/packages?limit=100`);
+  const result = await publicFetch<unknown>(`${BASE_URL}/packages?limit=24`);
   if (result.kind === "ok") return { ok: true, data: normalizePackageList(result.data) };
   if (result.kind === "http-error") return { ok: false, error: result.message };
   return { ok: false, error: NETWORK_ERROR };

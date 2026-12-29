@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
-import { authClient, signIn, signUp } from "@/lib/auth-client";
+import { signIn, signUp } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -66,7 +66,10 @@ export default function RegisterPage() {
       if (error) {
         toast({
           title: "Registration failed",
-          description: error.message ?? "Please check your details.",
+          description:
+            error.status && error.status >= 500
+              ? "Auth server is temporarily unavailable. Please try again in a moment."
+              : (error.message ?? "Please check your details."),
           variant: "error",
         });
         return;
@@ -76,14 +79,8 @@ export default function RegisterPage() {
         description: "Welcome to CaterPro. You are registered as a Customer.",
         variant: "success",
       });
-      // Fresh session before redirecting, same one-click fix as login:
-      // a stale cookie-cached session made the dashboard guard bounce
-      // the first attempt back to the login page.
-      await authClient
-        .getSession({ query: { disableCookieCache: true } })
-        .catch(() => null);
+      router.push("/dashboard/customer");
       router.refresh();
-      router.replace("/dashboard/customer");
     } catch {
       toast({
         title: "Server not reachable",
