@@ -79,6 +79,26 @@ body {
 }
 h1, h2, h3, .font-heading { font-family: var(--font-fraunces), Georgia, serif; }
 
+/* Every clickable element shows the pointer cursor on hover.
+   Tailwind v4 no longer sets this on buttons by default. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a[href],
+select:not(:disabled),
+summary,
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+input[type="file"]:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled,
+select:disabled,
+input:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
 /* Signature arch-shaped image */
 .arch { border-radius: 999px 999px 24px 24px; }
 .arch-sm { border-radius: 999px 999px 16px 16px; }
