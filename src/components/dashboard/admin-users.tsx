@@ -8,9 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AuthorizeManagerModal } from "@/components/dashboard/authorize-manager-modal";
 import { TableScroll } from "@/components/dashboard/table-scroll";
 import { TruncatedText } from "@/components/dashboard/truncated-text";
 import { useToast } from "@/components/ui/use-toast";
@@ -103,20 +103,15 @@ export function AdminUsers({ role }: { role: "manager" | "customer" }) {
           </tbody></table></TableScroll>
       </Card>
 
-      <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Authorize catering manager">
-        <div className="space-y-4">
-            <p className="text-sm leading-6 text-muted-warm">
-              For security, an admin cannot create another person&apos;s account or password here.
-              Ask the catering manager to register first with their own email (they start as a customer),
-              then open the Customers page, find their account, and change their role to Manager.
-            </p>
-            <p className="text-sm leading-6 text-muted-warm">
-              After the role change they must log out and back in, then complete their business profile
-              and create their first package from the manager dashboard.
-            </p>
-            <Button className="w-full py-3" onClick={() => setAddOpen(false)}>Got it</Button>
-          </div>
-      </Modal>
+      {addOpen && (
+        <AuthorizeManagerModal
+          open={addOpen}
+          onClose={() => setAddOpen(false)}
+          onAuthorized={(manager) =>
+            setUsers((list) => [manager, ...(list ?? []).filter((u) => u.id !== manager.id)])
+          }
+        />
+      )}
     </div>
   );
 }
