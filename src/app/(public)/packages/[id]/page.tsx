@@ -183,7 +183,7 @@ export default function PackageDetailsPage({ params }: { params: Promise<{ id: s
       <Modal open={bookingOpen} onClose={() => setBookingOpen(false)} title="Book this package">
         <p className="text-sm leading-6 text-muted-warm">{pkg.name} · {bdt(pkg.pricePerPerson)} per person · {guests} guests · <strong className="text-burgundy">Total {bdt(total)}</strong>. No payment now - you pay after the event is completed.</p>
         <form onSubmit={submitBooking} className="mt-5 space-y-4">
-          <div><Label htmlFor="eventDate">Event Date</Label><Input id="eventDate" type="date" required value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} /></div>
+          <div><Label htmlFor="eventDate">Event Date</Label><Input id="eventDate" type="date" required min={new Date().toISOString().slice(0, 10)} value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} /></div>
           <div><Label htmlFor="location">Event Location</Label><Input id="location" required value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="Venue name and area, e.g. Dhanmondi Convention Hall" /></div>
           <div><Label htmlFor="modalGuests">Number of Guests</Label><Input id="modalGuests" type="number" min={minGuests} required value={guests} onChange={(e) => setGuests(Math.max(20, Number(e.target.value) || 20))} /></div>
           <div><Label htmlFor="instructions">Special Instructions</Label><Textarea id="instructions" rows={3} value={form.specialInstructions} onChange={(e) => setForm({ ...form, specialInstructions: e.target.value })} placeholder="Spice level, seating, vegetarian options..." /></div>

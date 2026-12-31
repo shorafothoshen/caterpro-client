@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, MoreHorizontal, Users } from "lucide-react";
+import { CalendarDays, Users } from "lucide-react";
 import { bdt } from "@/lib/formatters";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { PayNowButton } from "@/components/dashboard/pay-now-button";
@@ -34,7 +34,7 @@ export function BookingsTable({ bookings, showCustomer = false, detailsBase, sho
                   <PayNowButton bookingId={b.id} className="px-4 py-2">Pay Now</PayNowButton>
                 ) : detailsBase ? (
                   <Link href={`${detailsBase}/${b.id}`} className="font-semibold text-burgundy hover:underline">Details</Link>
-                ) : <button aria-label="More actions" className="rounded-full p-1.5 text-muted-warm hover:bg-[#F7EAD7]"><MoreHorizontal className="h-5 w-5" /></button>}
+                ) : <span className="text-muted-warm">-</span>}
               </td>
             </tr>
           ))}

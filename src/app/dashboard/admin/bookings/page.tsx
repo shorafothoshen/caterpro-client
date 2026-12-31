@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { loadAdminBookings } from "@/lib/api/bookings";
 import { DataNotice } from "@/components/ui/data-notice";
@@ -23,7 +24,8 @@ export default function AdminBookingsPage() {
   const [status, setStatus] =
     useState<(typeof STATUS_FILTERS)[number]["value"]>("all");
   const [payment, setPayment] = useState<PaymentStatus | "all">("all");
-  const [search, setSearch] = useState("");
+  const searchParams = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get("search") ?? "");
   // null = still loading. A real empty list stays empty and shows the
   // table empty state; only a failed load shows an error.
   const [bookings, setBookings] = useState<Booking[] | null>(null);

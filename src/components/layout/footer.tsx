@@ -32,9 +32,6 @@ export function Footer() {
             {[{ icon: FacebookIcon, label: "Facebook" }, { icon: InstagramIcon, label: "Instagram" }, { icon: LinkedinIcon, label: "LinkedIn" }, { icon: XSocialIcon, label: "X" }].map(({ icon: Icon, label }) => (
               <span key={label} role="img" aria-label={label} className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/25"><Icon className="h-4 w-4" /></span>
             ))}
-            <span role="img" aria-label="X" className="flex h-9 w-9 items-center justify-center rounded-full border border-ivory/25">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.3 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.7 2h6.4l4.4 5.9L18.9 2Zm-1.1 18h1.7L7.1 3.9H5.3L17.8 20Z" /></svg>
-            </span>
           </div>
         </div>
         <div>

@@ -46,7 +46,7 @@ const emptyDraft = (category = ""): Draft => ({
   category,
   image: "",
   pricePerPerson: 500,
-  minGuests: 50,
+  minGuests: 20,
   menuItems: [{ name: "", description: "", foodCategory: "Main Course" }],
 });
 
@@ -318,7 +318,7 @@ export default function ManagerPackagesPage() {
           <Input
             required
             type="number"
-            min={1}
+            min={20}
             value={draft.minGuests}
             onChange={(e) =>
               setDraft({ ...draft, minGuests: Number(e.target.value) })

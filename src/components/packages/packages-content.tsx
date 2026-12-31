@@ -40,7 +40,7 @@ export function PackagesContent({
     const c = params.get("category");
     return c ? [c] : [];
   });
-  const [maxPrice, setMaxPrice] = useState(1200);
+  const [maxPrice, setMaxPrice] = useState(5000);
   const [minGuests, setMinGuests] = useState(0);
   const [sort, setSort] = useState("featured");
   const [page, setPage] = useState(1);
@@ -104,7 +104,7 @@ export function PackagesContent({
     return () => { active = false; clearTimeout(timer); };
   }, [search, selected, maxPrice, minGuests, sort, page]);
 
-  const clearFilters = () => { setSearch(""); setSelected([]); setMaxPrice(1200); setMinGuests(0); setSort("featured"); };
+  const clearFilters = () => { setSearch(""); setSelected([]); setMaxPrice(5000); setMinGuests(0); setSort("featured"); };
   const toggleCategory = (c: string) => setSelected((s) => s.includes(c) ? s.filter((x) => x !== c) : [...s, c]);
   const filterCategories = [...categoryNames, ...selected.filter((c) => !categoryNames.includes(c))];
 
@@ -123,12 +123,12 @@ export function PackagesContent({
         ))}
       </div>
       <h3 className="mt-6 text-sm font-bold">Price Range</h3>
-      <input type="range" min={300} max={1200} step={10} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="mt-3 w-full" aria-label="Maximum price per person" />
+      <input type="range" min={300} max={5000} step={10} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="mt-3 w-full" aria-label="Maximum price per person" />
       <div className="mt-1 flex justify-between text-xs text-muted-warm"><span>300</span><span>1,200</span></div>
       <p className="mt-2 rounded-xl bg-[#FBEED3] px-3 py-2 text-center text-sm font-semibold text-burgundy">{bdt(300)} - {bdt(maxPrice)} <span className="block text-xs font-medium text-muted-warm">per person</span></p>
       <h3 className="mt-6 text-sm font-bold">Minimum Guests</h3>
       <Select value={minGuests} onChange={(e) => setMinGuests(Number(e.target.value))} className="mt-2" aria-label="Guest count">
-        <option value={0}>Any number</option><option value={30}>Up to 30 guests</option><option value={50}>Up to 50 guests</option>
+        <option value={0}>Any number</option><option value={20}>Up to 20 guests</option><option value={30}>Up to 30 guests</option><option value={50}>Up to 50 guests</option>
         <option value={100}>Up to 100 guests</option><option value={200}>Up to 200 guests</option>
       </Select>
       <button onClick={clearFilters} className="mt-6 w-full text-center text-sm font-semibold text-burgundy underline underline-offset-4 hover:text-maroon-dark">Clear all filters</button>

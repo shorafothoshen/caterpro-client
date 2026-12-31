@@ -21,12 +21,13 @@ export default function LoginPage() {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     try {
-      const { data, error } = await signIn.email({ email, password });
+      const { data, error } = await signIn.email({ email, password, rememberMe });
       if (error) {
         toast({
           title: "Login failed",
@@ -158,25 +159,12 @@ export default function LoginPage() {
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
-                defaultChecked
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
                 className="h-4 w-4 accent-[#6B1F2A]"
               />{" "}
               Remember me
             </label>
-            <button
-              type="button"
-              onClick={() =>
-                toast({
-                  title: "Password reset is not available yet",
-                  description:
-                    "The reset email flow is not built yet. Please contact support if you cannot sign in.",
-                  variant: "error",
-                })
-              }
-              className="font-semibold text-burgundy hover:underline"
-            >
-              Forgot password?
-            </button>
           </div>
           <Button
             type="submit"

@@ -181,13 +181,21 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <div className="min-w-0 flex-1">
               <h1 className="truncate font-heading text-[28px] font-semibold leading-tight text-charcoal sm:text-4xl">{title}</h1>
             </div>
-            <div className="relative hidden md:block">
+            <form
+              className="relative hidden md:block"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const query = new FormData(event.currentTarget).get("q")?.toString().trim() ?? "";
+                const target = role === "admin" ? "/dashboard/admin/bookings" : role === "manager" ? "/dashboard/manager/bookings" : "/dashboard/customer/packages";
+                router.push(query ? `${target}?search=${encodeURIComponent(query)}` : target);
+              }}
+            >
               <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-warm" />
-              <input placeholder={role === "admin" ? "Search customers, bookings, managers..." : "Search bookings, packages..."} className="w-64 rounded-full border border-border-warm bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-burgundy xl:w-80" aria-label="Search dashboard" />
-            </div>
-            <button aria-label="Notifications" className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border-warm bg-white hover:border-burgundy">
+              <input name="q" placeholder={role === "admin" ? "Search bookings..." : role === "manager" ? "Search booking requests..." : "Search packages..."} className="w-64 rounded-full border border-border-warm bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-burgundy xl:w-80" aria-label="Search dashboard" />
+            </form>
+            <Link href={role === "admin" ? "/dashboard/admin/bookings" : role === "manager" ? "/dashboard/manager/bookings" : "/dashboard/customer/bookings?tab=all"} aria-label="Booking updates" className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border-warm bg-white hover:border-burgundy">
               <Bell className="h-5 w-5" /><span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-saffron" />
-            </button>
+            </Link>
             <DashboardProfileMenu name={displayName} email={displayEmail} image={displayImage} />
           </div>
         </header>

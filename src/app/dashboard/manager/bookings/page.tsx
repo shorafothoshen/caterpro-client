@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { loadManagerBookings } from "@/lib/api/bookings";
 import { updateBookingStatusResult } from "@/lib/actions/bookings";
@@ -32,7 +33,8 @@ export default function ManagerBookingsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [filter, setFilter] =
     useState<(typeof FILTERS)[number]["value"]>("all");
-  const [search, setSearch] = useState("");
+  const searchParams = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get("search") ?? "");
 
   useEffect(() => {
     let active = true;

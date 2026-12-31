@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { fetchPackages } from "@/lib/api/packages";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,8 @@ import type { CateringPackage } from "@/lib/types/packages";
 
 export default function CustomerPackagesPage() {
   const [packages, setPackages] = useState<CateringPackage[] | null>(null);
-  const [search, setSearch] = useState("");
+  const searchParams = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get("search") ?? "");
   const [category, setCategory] = useState("All");
   useEffect(() => {
     fetchPackages()
