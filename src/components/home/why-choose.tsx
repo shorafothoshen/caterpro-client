@@ -17,6 +17,9 @@ export function WhyChoose() {
               alt="Banquet table prepared by a CaterPro partner"
               width={1100}
               height={1300}
+              loading="lazy"
+              quality={70}
+              sizes="(max-width: 1024px) 100vw, 520px"
               className="arch h-[480px] w-full object-cover sm:h-[560px]"
             />
             <Image
@@ -24,6 +27,9 @@ export function WhyChoose() {
               alt="Traditional desserts served at a CaterPro event"
               width={600}
               height={700}
+              loading="lazy"
+              quality={70}
+              sizes="220px"
               className="arch absolute -bottom-6 -right-2 hidden h-56 w-[42%] border-8 border-ivory object-cover shadow-xl sm:block"
             />
           </motion.div>

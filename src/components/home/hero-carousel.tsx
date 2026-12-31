@@ -57,6 +57,8 @@ export function HeroCarousel({ homeStats }: { homeStats: HomeStats | null }) {
                 alt={HERO_SLIDES[slide].alt}
                 fill
                 priority={slide === 0}
+                fetchPriority={slide === 0 ? "high" : "low"}
+                quality={70}
                 sizes="100vw"
                 className="object-cover"
               />

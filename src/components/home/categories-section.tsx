@@ -28,7 +28,7 @@ export function CategoriesSection({ categories }: { categories: Category[] }) {
                 href={`/packages?category=${c.name}`}
                 className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border-warm bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
               >
-                <Image src={c.image} alt={`${c.name} catering`} width={600} height={700} sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 20vw" className="arch-top h-56 w-full shrink-0 object-cover transition duration-500 group-hover:scale-105 sm:h-64" />
+                <Image src={c.image} alt={`${c.name} catering`} width={600} height={700} loading="lazy" quality={70} sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 20vw" className="arch-top h-56 w-full shrink-0 object-cover transition duration-500 group-hover:scale-105 sm:h-64" />
                 <div className="flex min-h-26 flex-1 items-center justify-between gap-2 p-4">
                   <div className="min-w-0">
                     <h3 className="line-clamp-2 min-h-14 font-heading text-xl leading-7 font-semibold">{c.name}</h3>

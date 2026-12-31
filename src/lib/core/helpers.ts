@@ -40,16 +40,17 @@ async function readResult<T>(res: Response): Promise<FetchResult<T>> {
 export async function publicFetch<T>(api: string, init: RequestInit = {}): Promise<FetchResult<T>> {
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    const timer = setTimeout(() => controller.abort(), 15000);
     const isGet = !init.method || init.method === "GET";
     const res = await fetch(api, {
       ...init,
       signal: controller.signal,
       // Public GET data (packages, categories, home) is cached for
-      // 60 seconds so repeat visits do not wait on the server and
-      // MongoDB every time. Mutations clear the tag (see actions).
+      // 5 minutes so repeat visits do not wait on a cold server and
+      // MongoDB every time. Any mutation clears the tag at once
+      // (see actions), so new data still shows immediately.
       ...(isGet
-        ? { next: { revalidate: 60, tags: ["caterpro-public"] } }
+        ? { next: { revalidate: 300, tags: ["caterpro-public"] } }
         : { cache: "no-store" as const }),
       headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
     });

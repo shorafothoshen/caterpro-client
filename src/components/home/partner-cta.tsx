@@ -24,7 +24,7 @@ export function PartnerCta() {
               </Button>
             </Link>
           </div>
-          <Image src={IMAGES.chef} alt="Chef preparing a dish" width={1000} height={800} className="arch-top h-72 w-full object-cover md:h-full md:min-h-[360px]" />
+          <Image src={IMAGES.chef} alt="Chef preparing a dish" width={1000} height={800} loading="lazy" quality={70} sizes="(max-width: 768px) 100vw, 50vw" className="arch-top h-72 w-full object-cover md:h-full md:min-h-[360px]" />
         </motion.div>
       </section>
   );
